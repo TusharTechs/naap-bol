@@ -81,7 +81,7 @@ export const GARMENTS = {
     en: 'Blouse', hi: 'ब्लाउज',
     aliases: ['blouse', 'blaouj', 'ब्लाउज', 'ब्लाउज़'],
     fields: ['chest', 'waist', 'shoulder', 'length', 'sleeve_length', 'sleeve_round', 'armhole', 'front_neck', 'back_neck'],
-    bounds: { length: [12, 20], sleeve_length: [3, 14] },
+    bounds: { length: [12, 20] },
   },
   suit: {
     en: 'Salwar-kameez', hi: 'सलवार-कमीज',

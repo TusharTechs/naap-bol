@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Naap Bol · नाप बोल</title>
+  <meta name="description" content="Hands-free voice measurement book for tailors. Speak measurements in Hindi while holding the tape.">
+  <meta name="theme-color" content="#7a2e1d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📏</span>
+      <div>
+        <strong>Naap Bol</strong> <span class="hi">नाप बोल</span>
+        <div class="tagline">Haath mein tape, zubaan pe naap</div>
+      </div>
+    </div>
+    <div class="engine" id="engineStatus" title="Speech engine">
+      <span class="dot" id="engineDot"></span><span id="engineLabel">…</span>
+    </div>
+  </header>
+
+  <!-- First run: consent -->
+  <section id="consentView" class="view" hidden>
+    <div class="card narrow">
+      <h1>नमस्ते 🙏</h1>
+      <p>Naap Bol listens only while the mic button is on. It turns what you say into measurements on this phone.</p>
+      <ul class="plain">
+        <li>Your measurements stay on this device. Nothing is uploaded unless you choose Sarvam speech.</li>
+        <li>Browser speech recognition may send audio to your browser's speech service.</li>
+        <li>No audio is saved by this app.</li>
+        <li>You can delete everything any time from Settings.</li>
+      </ul>
+      <button class="primary big" id="consentOk">ठीक है, शुरू करें · Start</button>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section id="homeView" class="view" hidden>
+    <div class="card hero">
+      <p class="hint">Say: <q>नया कस्टमर मीना ब्लाउज</q> · <q>naya customer Meena blouse</q></p>
+      <div class="row wrap">
+        <button class="secondary" id="newCustomerBtn">+ New customer (tap)</button>
+        <button class="ghost" id="sampleBtn" title="Shows the parser working without a microphone">▶ Sample input</button>
+      </div>
+    </div>
+    <h2 class="section-title">Customers <span class="hi">ग्राहक</span></h2>
+    <ul id="customerList" class="customer-list"></ul>
+    <p id="emptyCustomers" class="muted">No customers yet. Press the mic and say “naya customer” with a name.</p>
+  </section>
+
+  <!-- Measure -->
+  <section id="measureView" class="view" hidden>
+    <div class="measure-head">
+      <button class="ghost" id="backHome" aria-label="Back to customers">←</button>
+      <div class="who">
+        <div id="customerName" class="customer-name"></div>
+        <div class="muted"><span id="garmentLabel"></span> · <span id="deliveryLabel">Delivery: –</span></div>
+      </div>
+      <select id="garmentSelect" aria-label="Garment">
+        <option value="blouse">Blouse · ब्लाउज</option>
+        <option value="suit">Salwar-kameez · सूट</option>
+      </select>
+    </div>
+    <div class="counters" aria-live="polite">
+      <span>🎙️ Hands-free: <b id="handsFreeCount">0</b></span>
+      <span>👆 Taps: <b id="tapCount">0</b></span>
+      <span>⏱️ <b id="timer">0:00</b></span>
+    </div>
+    <div id="tiles" class="tiles"></div>
+    <div class="row wrap actions">
+      <button class="secondary" id="recallBtn">↺ Purana naap</button>
+      <button class="secondary" id="reviewBtn">✓ Review · सुनाओ</button>
+      <button class="secondary" id="sendBtn">➤ Send slip · भेजो</button>
+      <button class="ghost" id="keypadBtn">⌨ Keypad</button>
+      <button class="ghost" id="dictateBtn">✎ Dictate / Wispr</button>
+    </div>
+  </section>
+
+  <!-- Live transcript + mic -->
+  <footer class="micbar">
+    <div class="heard" aria-live="polite">
+      <div class="heard-label">Heard · सुना</div>
+      <div id="transcript" class="transcript">—</div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+    <button id="micBtn" class="mic" aria-pressed="false" aria-label="Start listening">
+      <span class="mic-icon">🎙️</span><span id="micLabel">बोलिए</span>
+    </button>
+  </footer>
+
+  <!-- Sheets -->
+  <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-card">
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+      <div id="sheetActions" class="row wrap"></div>
+    </div>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="settings">
+      <h2>Settings</h2>
+      <label>Recognition language
+        <select id="langSelect">
+          <option value="hi-IN">Hindi · हिंदी (hi-IN)</option>
+          <option value="en-IN">Indian English (en-IN)</option>
+        </select>
+      </label>
+      <label>Speech engine
+        <select id="engineSelect">
+          <option value="browser">Browser speech (no key)</option>
+          <option value="sarvam">Sarvam (needs SARVAM_API_KEY)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="echoToggle" checked> Speak values back (echo)</label>
+      <label class="check"><input type="checkbox" id="beepToggle" checked> Beep on each value</label>
+      <p class="muted" id="settingsNote"></p>
+      <div class="row wrap">
+        <button value="close" class="primary">Done</button>
+        <button type="button" id="exportBtn" class="secondary">Export CSV</button>
+        <button type="button" id="wipeBtn" class="danger">Delete all data</button>
+      </div>
+    </form>
+  </dialog>
+  <button class="settings-btn ghost" id="settingsBtn" aria-label="Settings">⚙︎</button>
+
+  <canvas id="slipCanvas" width="720" height="1000" hidden></canvas>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
