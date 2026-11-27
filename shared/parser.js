@@ -4,7 +4,9 @@
 //   "seena chhattis, kamar battis aur aadha, baju paune baais"
 //   -> set chest 36, set waist 32.5, set sleeve_length 21.75
 
-import { tokenize, tokenEquals, normalizeText, parseNumberAt, isLatin } from './numbers.js';
+import {
+  tokenize, tokenEquals, normalizeText, parseNumberAt, isLatin, phoneticKey, editDistance, hindiWordValue,
+} from './numbers.js';
 import { FIELDS, GARMENTS, COMMANDS, DAYS, FILLERS } from './fields.js';
 
 const CM_PER_INCH = 2.54;
@@ -43,6 +45,38 @@ function matchAt(tokens, i, kinds, keys) {
       }
     }
     if (ok) return { kind: e.kind, key: e.key, start: i, end: i + e.tokens.length };
+  }
+  return null;
+}
+
+// Field names as speech engines actually spell them: "कंथा" for कंधा, "सी ना" for सीना,
+// "आर महुल" for आर्महोल. Only single-word field names, only when the word is not a
+// number, a command or a filler, and at most one phonetic edit away. Numbers are never
+// fuzzy-matched: a misheard number must be confirmed, not guessed.
+const SINGLE_FIELD_KEYS = ENTRIES
+  .filter((e) => e.kind === 'field' && e.tokens.length === 1)
+  .map((e) => ({ key: e.key, pk: phoneticKey(e.tokens[0]), latin: isLatin(e.tokens[0]) }))
+  .filter((e) => [...e.pk].length >= 3);
+
+function fuzzyFieldAt(tokens, i) {
+  const t = tokens[i];
+  if (!t || /\d/.test(t) || hindiWordValue(t) !== null || isFiller(t)) return null;
+  // One edit allowed for a single word of 3+ letters; a word split in two must rejoin
+  // exactly, unless it is long (6+ letters), so short fragments never invent a field.
+  const tries = [{ text: t, end: i + 1, minLenForEdit: 3 }];
+  const next = tokens[i + 1];
+  if (next && !/\d/.test(next) && hindiWordValue(next) === null && isLatin(next) === isLatin(t)) {
+    tries.push({ text: t + next, end: i + 2, minLenForEdit: 6 }); // "सी ना" -> "सीना"
+  }
+  for (const attempt of tries) {
+    const pk = phoneticKey(attempt.text);
+    const len = [...pk].length;
+    if (len < 3) continue;
+    const allowed = len >= attempt.minLenForEdit ? 1 : 0;
+    for (const f of SINGLE_FIELD_KEYS) {
+      if (f.latin !== isLatin(attempt.text)) continue;
+      if (editDistance(pk, f.pk, 1) <= allowed) return { kind: 'field', key: f.key, start: i, end: attempt.end, fuzzy: true };
+    }
   }
   return null;
 }
@@ -106,7 +140,8 @@ export function parseUtterance(text) {
     }
 
     // Field, optionally followed by fillers and a value: "kamar nahi, saadhe teentees"
-    const field = matchAt(tokens, i, ['field']);
+    const field = matchAt(tokens, i, ['field'])
+      || (!matchAt(tokens, i, ['command', 'day', 'garment']) && fuzzyFieldAt(tokens, i));
     if (field) {
       let j = skipFillers(tokens, field.end);
       const undo = matchAt(tokens, j, ['command'], ['undo']);
@@ -123,6 +158,7 @@ export function parseUtterance(text) {
           value: toInches(num),
           unit: num.unit,
           spoken: tokens.slice(field.start, num.end).join(' '),
+          ...(field.fuzzy ? { fuzzyField: true } : {}),
         });
         i = num.end;
       } else {

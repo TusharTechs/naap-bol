@@ -82,7 +82,7 @@ const PREFIX_FRACTIONS = [
 // Standalone values ("dedh" = 1.5).
 const STANDALONE = [
   { words: ['dedh', 'derh', 'deedh', 'डेढ'], value: 1.5 },
-  { words: ['dhaai', 'dhai', 'dhaee', 'adhai', 'arhai', 'ढाई'], value: 2.5 },
+  { words: ['dhaai', 'dhai', 'dhaee', 'adhai', 'arhai', 'ढाई', 'धाई', 'अढ़ाई'], value: 2.5 },
 ];
 // Suffix amounts after "aur"/"and" ("battis aur aadha" = 32.5).
 const SUFFIX_AMOUNTS = [
@@ -142,11 +142,51 @@ export function pkey(word) {
   return s;
 }
 
+// Phonetic key for Devanagari: speech engines often swap aspirated/unaspirated
+// consonants, long/short vowels and nasal spellings (कंधा/कंथा, जांघ/जांग, ढाई/धाई,
+// पंद्रह/पन्द्रह). These variants collapse to one key.
+const DEVA_MAP = {
+  // aspiration only; retroflex stays distinct from dental (साठ 60 must never equal सात 7)
+  'ख': 'क', 'घ': 'ग', 'छ': 'च', 'झ': 'ज', 'ठ': 'ट', 'ढ': 'ड', 'थ': 'त', 'ध': 'द',
+  'फ': 'प', 'भ': 'ब', 'ण': 'न', 'श': 'स', 'ष': 'स', 'व': 'ब',
+  'ी': 'ि', 'ू': 'ु', 'ई': 'इ', 'ऊ': 'उ', 'ौ': 'ो', 'ै': 'े', 'ऐ': 'ए', 'औ': 'ओ',
+};
+export function dkey(word) {
+  if (typeof word !== 'string' || isLatin(word)) return word;
+  let s = word.replace(/[नमङञण]्/g, 'ं'); // न्द -> ंद
+  s = s.replace(/[ंँः़्]/g, ''); // anusvara, chandrabindu, visarga, halant, nukta
+  s = [...s].map((ch) => DEVA_MAP[ch] || ch).join('');
+  s = s.replace(/(.)\1+/g, '$1'); // doubled letters (सव्वा -> सवा)
+  return s;
+}
+
 // Compare a spoken token against a lexicon word.
 export function tokenEquals(token, word) {
   if (typeof token !== 'string' || typeof word !== 'string') return false;
-  if (isLatin(token) && isLatin(word)) return pkey(token) === pkey(word);
-  return token === word;
+  const latinToken = isLatin(token);
+  if (latinToken !== isLatin(word)) return false;
+  return latinToken ? pkey(token) === pkey(word) : dkey(token) === dkey(word);
+}
+
+/** Phonetic key in either script (used for fuzzy field-name matching). */
+export function phoneticKey(word) {
+  return isLatin(word) ? pkey(word) : dkey(word);
+}
+
+/** Levenshtein distance, capped for speed. */
+export function editDistance(a, b, cap = 3) {
+  const A = [...a];
+  const B = [...b];
+  if (Math.abs(A.length - B.length) > cap) return cap + 1;
+  let prev = Array.from({ length: B.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= A.length; i += 1) {
+    const cur = [i];
+    for (let j = 1; j <= B.length; j += 1) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[B.length];
 }
 
 // ---------- lookup tables ----------
@@ -154,14 +194,14 @@ export function tokenEquals(token, word) {
 const numberByKey = new Map();
 for (const [value, words] of Object.entries(HINDI)) {
   for (const w of words) {
-    const key = isLatin(w) ? `r:${pkey(w)}` : `d:${normalizeText(w)}`;
+    const key = isLatin(w) ? `r:${pkey(w)}` : `d:${dkey(normalizeText(w))}`;
     numberByKey.set(key, Number(value));
   }
 }
 EN_UNITS.forEach((w, i) => numberByKey.set(`e:${w}`, i));
 
 function keyOf(token) {
-  return isLatin(token) ? `r:${pkey(token)}` : `d:${token}`;
+  return isLatin(token) ? `r:${pkey(token)}` : `d:${dkey(token)}`;
 }
 
 function inList(token, words) {
@@ -233,12 +273,8 @@ export function parseNumberAt(tokens, i) {
   const prefix = PREFIX_FRACTIONS.find((p) => inList(tokens[j], p.words));
   if (prefix) {
     const base = baseAt(tokens, j + 1);
-    if (!base) {
-      // "sava" alone = 1.25, "paune" alone = 0.75
-      if (prefix.delta === 0.25) return { value: 1.25, unit: 'in', start, end: j + 1 };
-      if (prefix.delta === -0.25) return { value: 0.75, unit: 'in', start, end: j + 1 };
-      return null;
-    }
+    // "sava ..." followed by something unrecognised: never guess, ask again.
+    if (!base) return null;
     delta = prefix.delta;
     value = base.value;
     j = base.end;

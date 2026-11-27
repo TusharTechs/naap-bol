@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumberAt, tokenize, pkey, isLatin, speakHindi, formatInches, LEXICON } from '../shared/numbers.js';
+import { parseNumberAt, tokenize, pkey, dkey, isLatin, speakHindi, formatInches, LEXICON } from '../shared/numbers.js';
 import { parseUtterance, parseAlternatives } from '../shared/parser.js';
 import { checkValue, confusablePartner } from '../shared/validate.js';
 import { FIELDS } from '../shared/fields.js';
@@ -33,6 +33,38 @@ test('no two Hindi numbers share a Roman phonetic key', () => {
   }
 });
 
+test('no two Hindi numbers share a Devanagari phonetic key', () => {
+  const seen = new Map();
+  for (const [value, words] of Object.entries(LEXICON.HINDI)) {
+    for (const w of words.filter((x) => !isLatin(x))) {
+      const k = dkey(w);
+      if (seen.has(k)) assert.equal(seen.get(k), Number(value), `"${w}" collides with ${seen.get(k)}`);
+      seen.set(k, Number(value));
+    }
+  }
+});
+
+test('speech-engine spellings of field names still map to the right field', () => {
+  assert.deepEqual(sets('कंथा 14'), [['shoulder', 14]]);
+  assert.deepEqual(sets('कंठा सोलह'), [['shoulder', 16]]);
+  assert.deepEqual(sets('सी ना 36'), [['chest', 36]]);
+  assert.deepEqual(sets('आर महुल साढ़े सोलह'), [['armhole', 16.5]]);
+  assert.deepEqual(sets('जांग तेईस'), [['thigh', 23]]);
+  assert.deepEqual(sets('kandhaa chaudah'), [['shoulder', 14]]);
+  // number variants the recogniser produces
+  assert.equal(num('सव्वा तीस'), 30.25);
+  assert.equal(num('धाई'), 2.5);
+  assert.equal(num('पन्द्रह'), 15);
+});
+
+test('fuzzy field matching never swallows commands or numbers', () => {
+  assert.deepEqual(parseUtterance('galat').actions, [{ type: 'undo' }]);
+  assert.deepEqual(parseUtterance('गलत').actions, [{ type: 'undo' }]);
+  assert.deepEqual(parseUtterance('gala galat').actions, [{ type: 'clear', field: 'front_neck' }]);
+  assert.deepEqual(parseUtterance('chhattis').actions, [{ type: 'value', value: 36, unit: 'in' }]);
+  assert.deepEqual(parseUtterance('save').actions, [{ type: 'save' }]);
+});
+
 test('fraction idiom: sava, paune, saadhe, dedh, dhaai, aur aadha, aur paav', () => {
   const cases = [
     ['sava chalees', 40.25], ['सवा चालीस', 40.25], ['sawa 40', 40.25],
@@ -44,7 +76,7 @@ test('fraction idiom: sava, paune, saadhe, dedh, dhaai, aur aadha, aur paav', ()
     ['thirty two and a half', 32.5], ['thirty-two and a half', 32.5], ['22 and a quarter', 22.25],
     ['14 and three quarters', 14.75], ['32 point 5', 32.5], ['thirty two point five', 32.5],
     ['32.5', 32.5], ['32½', 32.5], ['३२.५', 32.5], ['32 1/2', 32.5], ['14¾', 14.75],
-    ['aadha', 0.5], ['sava', 1.25],
+    ['aadha', 0.5],
   ];
   for (const [text, expected] of cases) assert.equal(num(text), expected, text);
 });

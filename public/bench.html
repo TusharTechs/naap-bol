@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naap Bol · Accuracy bench</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body { padding-bottom: 40px; }
+    .prompt { font-size: 2rem; font-weight: 800; margin: 8px 0 0; }
+    .roman { font-size: 1.2rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .o-correct { color: var(--ok); font-weight: 700; }
+    .o-caught { color: var(--info); font-weight: 700; }
+    .o-silent-error, .o-wrong-field { color: var(--danger); font-weight: 700; }
+    .o-rejected, .o-missed { color: var(--warn); font-weight: 700; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">📏</span><div><strong>Naap Bol</strong> <span class="hi">Accuracy bench</span>
+      <div class="tagline">Same phrases, two readings: raw digits vs Naap Bol</div></div></div>
+    <a href="/" class="engine">← App</a>
+  </header>
+  <main class="view">
+    <div class="card">
+      <div class="row wrap" style="justify-content:space-between">
+        <span class="muted">Phrase <b id="progress"></b></span>
+        <label class="muted">Language
+          <select id="lang"><option value="hi-IN">hi-IN</option><option value="en-IN">en-IN</option></select></label>
+      </div>
+      <p class="muted" style="margin-bottom:0">Say this naturally, the way you would while measuring:</p>
+      <div class="prompt" id="promptHi"></div>
+      <div class="roman" id="promptRoman"></div>
+      <p>Expected: <b id="promptValue"></b></p>
+      <div class="row wrap">
+        <button class="primary" id="recBrowser">🎙️ Record (browser speech)</button>
+        <button class="secondary" id="recSarvam">🎙️ Record 3 s (Sarvam)</button>
+        <button class="ghost" id="prev">← Prev</button>
+        <button class="ghost" id="next">Next →</button>
+      </div>
+      <p class="muted" id="status"></p>
+      <p>Heard: <b id="heard">—</b></p>
+      <details>
+        <summary>Paste a transcript instead (Wispr Flow, keyboard voice typing, or a recording)</summary>
+        <div class="row wrap" style="margin-top:8px">
+          <select id="pasteArm">
+            <option value="keyboard-voice-typing">Keyboard voice typing</option>
+            <option value="wispr-flow">Wispr Flow</option>
+            <option value="recorded-clip">Recorded clip</option>
+          </select>
+        </div>
+        <textarea id="paste" placeholder="Paste exactly what the tool typed, then press Enter"></textarea>
+        <button class="secondary" id="savePaste">Save transcript</button>
+      </details>
+    </div>
+    <h2 class="section-title">Results</h2>
+    <div class="card" id="summary"></div>
+    <div class="row wrap" style="margin:10px 0"><button class="secondary" id="export">Export CSV</button></div>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>#</th><th>Expected</th><th>Transcript</th><th>Digits only</th><th>Naap Bol</th><th>Outcome</th><th>Source</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Outcomes: <b>correct</b> saved right first time · <b>caught</b> the app asked and the right value was offered ·
+      <b>silent-error</b> a wrong value would be saved without asking · <b>rejected</b>/<b>missed</b> the app asked to repeat.</p>
+  </main>
+  <script type="module" src="/bench.js"></script>
+</body>
+</html>
