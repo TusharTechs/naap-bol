@@ -1,11 +1,19 @@
-# Naap Bol · नाप बोल
+<p align="center">
+  <img src="docs/logo.svg" alt="Naap Bol logo" width="120" height="120">
+</p>
 
-[![CI](https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml/badge.svg)](https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml)
-![No keys needed](https://img.shields.io/badge/docker%20compose%20up-no%20keys%20needed-2b3a67)
-![License MIT](https://img.shields.io/badge/license-MIT-7a2e1d)
+<h1 align="center">Naap Bol · नाप बोल</h1>
 
-**A hands-free voice order book for India's tailors.**
-*Haath mein tape, zubaan pe naap.* The tape stays in your hands and the measurements come from your voice.
+<p align="center">
+  <a href="https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml"><img src="https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/docker%20compose%20up-no%20keys%20needed-2b3a67" alt="No keys needed">
+  <img src="https://img.shields.io/badge/voice-Wispr%20Flow%20ready-2b3a67" alt="Wispr Flow ready">
+  <img src="https://img.shields.io/badge/license-MIT-7a2e1d" alt="License MIT">
+</p>
+
+<p align="center"><b>A hands-free voice order book for India's tailors.</b><br>
+<i>हाथ में टेप, ज़ुबान पे नाप।</i> The tape stays in your hands and the measurements come from your voice.<br>
+<sub>Built by Team Chai Overflow ☕ for India Runs on Voice (Scaler × Wispr Flow)</sub></p>
 
 ![Naap Bol measuring a blouse: the Naap Map draws each line as it is spoken](docs/screenshots/measure.jpg)
 

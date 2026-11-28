@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="160" height="160" role="img" aria-label="Naap Bol logo">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#7a2e1d"/>
+  <path d="M10 30 h28 a4 4 0 0 1 4 4 v0 a4 4 0 0 1 -4 4 h-28 z" fill="#e8a317"/>
+  <g stroke="#7a2e1d" stroke-width="1.6"><path d="M14 30v4M18 30v2.5M22 30v4M26 30v2.5M30 30v4M34 30v2.5"/></g>
+  <path d="M16 12 q8 -4 16 0 M14 20 q10 -5 20 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="2.6" fill="#fff"/>
+</svg>
