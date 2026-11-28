@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Parser and card tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  docker:
+    name: Starts with docker compose and no keys
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start without a .env file
+        run: docker compose up -d --build
+      - name: Main screen and keyless API respond
+        run: |
+          for i in $(seq 1 20); do curl -fs http://localhost:3000/api/health && break; sleep 1; done
+          curl -fs http://localhost:3000/ | grep -q "Naap Bol"
+          curl -fs http://localhost:3000/api/config | grep -q "key not set"
+      - name: Shut down
+        if: always()
+        run: docker compose down

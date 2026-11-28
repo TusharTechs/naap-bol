@@ -6,4 +6,10 @@ services:
     environment:
       # Optional. The app starts and works without it (browser speech is the default).
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped

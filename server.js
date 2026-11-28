@@ -24,6 +24,20 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+// Strict by default: only this origin's scripts, styles, fonts and API. Microphone
+// (the product) and camera (Naap Card scanning) are allowed for this origin only.
+const SECURITY_HEADERS = {
+  'Content-Security-Policy': [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    "media-src 'self' blob:", "font-src 'self'", "connect-src 'self'", "worker-src 'self'",
+    "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'",
+  ].join('; '),
+  'Permissions-Policy': 'microphone=(self), camera=(self), geolocation=()',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+};
+
 // Map URL prefixes to folders. Everything else is a 404.
 const MOUNTS = [
   ['/shared/', resolve(ROOT, 'shared')],
@@ -31,7 +45,7 @@ const MOUNTS = [
 ];
 
 function sendJson(res, status, body) {
-  res.writeHead(status, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
+  res.writeHead(status, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(JSON.stringify(body));
 }
 
@@ -49,9 +63,7 @@ async function serveStatic(req, res, pathname) {
       res.writeHead(200, {
         'Content-Type': MIME[extname(file)] || 'application/octet-stream',
         'Cache-Control': extname(file) === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
-        // The microphone is the whole product: allow it for this origin only.
-        'Permissions-Policy': 'microphone=(self)',
-        'X-Content-Type-Options': 'nosniff',
+        ...SECURITY_HEADERS,
       });
       res.end(req.method === 'HEAD' ? undefined : data);
       return;
