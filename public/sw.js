@@ -1,8 +1,9 @@
 // App-shell cache so the measurement book opens without network.
 // Speech recognition still needs a connection; the keypad and saved data work offline.
-const CACHE = 'naapbol-v1';
+const CACHE = 'naapbol-v2';
 const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.webmanifest', '/icon.svg',
-  '/shared/numbers.js', '/shared/fields.js', '/shared/parser.js', '/shared/validate.js'];
+  '/shared/numbers.js', '/shared/fields.js', '/shared/parser.js', '/shared/validate.js',
+  '/shared/bench-script.js', '/bench.html', '/bench.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

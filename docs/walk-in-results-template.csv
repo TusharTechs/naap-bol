@@ -1,0 +1,5 @@
+tester_id,city,date,method,order,finished_unaided,seconds,critical_errors,corrections,tape_put_down,use_for_next_10,notes
+T01,,,notebook,1,,,,,,,
+T01,,,naap_bol,2,,,,,,,
+T02,,,naap_bol,1,,,,,,,
+T02,,,notebook,2,,,,,,,
