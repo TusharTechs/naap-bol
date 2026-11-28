@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Naap Bol · Accuracy bench</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    body { padding-bottom: 40px; }
+    body { padding-bottom: 40px; } .panel { margin-bottom: 12px; } select { border:1px solid var(--line); border-radius: 10px; padding: 4px 8px; background: var(--surface-2); }
     .prompt { font-size: 2rem; font-weight: 800; margin: 8px 0 0; }
     .roman { font-size: 1.2rem; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -20,14 +21,13 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="logo">📏</span><div><strong>Naap Bol</strong> <span class="hi">Accuracy bench</span>
-      <div class="tagline">Same phrases, two readings: raw digits vs Naap Bol</div></div></div>
-    <a href="/" class="engine">← App</a>
+  <header class="appbar">
+    <a class="brand" href="/"><span class="brand-text"><b>Naap Bol</b><span class="brand-hi">Accuracy bench · same phrases, two readings</span></span></a>
+    <a href="/" class="btn soft small">← App</a>
   </header>
-  <main class="view">
-    <div class="card">
-      <div class="row wrap" style="justify-content:space-between">
+  <main id="app" class="view">
+    <div class="panel">
+      <div class="row-wrap" style="justify-content:space-between">
         <span class="muted">Phrase <b id="progress"></b></span>
         <label class="muted">Language
           <select id="lang"><option value="hi-IN">hi-IN</option><option value="en-IN">en-IN</option></select></label>
@@ -36,17 +36,17 @@
       <div class="prompt" id="promptHi"></div>
       <div class="roman" id="promptRoman"></div>
       <p>Expected: <b id="promptValue"></b></p>
-      <div class="row wrap">
-        <button class="primary" id="recBrowser">🎙️ Record (browser speech)</button>
-        <button class="secondary" id="recSarvam">🎙️ Record 3 s (Sarvam)</button>
-        <button class="ghost" id="prev">← Prev</button>
-        <button class="ghost" id="next">Next →</button>
+      <div class="row-wrap">
+        <button class="btn primary" id="recBrowser">🎙️ Record (browser speech)</button>
+        <button class="btn soft" id="recSarvam">🎙️ Record 3 s (Sarvam)</button>
+        <button class="btn ghost" id="prev">← Prev</button>
+        <button class="btn ghost" id="next">Next →</button>
       </div>
       <p class="muted" id="status"></p>
       <p>Heard: <b id="heard">—</b></p>
       <details>
         <summary>Paste a transcript instead (Wispr Flow, keyboard voice typing, or a recording)</summary>
-        <div class="row wrap" style="margin-top:8px">
+        <div class="row-wrap" style="margin-top:8px">
           <select id="pasteArm">
             <option value="keyboard-voice-typing">Keyboard voice typing</option>
             <option value="wispr-flow">Wispr Flow</option>
@@ -54,13 +54,13 @@
           </select>
         </div>
         <textarea id="paste" placeholder="Paste exactly what the tool typed, then press Enter"></textarea>
-        <button class="secondary" id="savePaste">Save transcript</button>
+        <button class="btn soft" id="savePaste">Save transcript</button>
       </details>
     </div>
-    <h2 class="section-title">Results</h2>
-    <div class="card" id="summary"></div>
-    <div class="row wrap" style="margin:10px 0"><button class="secondary" id="export">Export CSV</button></div>
-    <div class="card scroll">
+    <h2 style="margin:18px 4px 8px">Results</h2>
+    <div class="panel" id="summary"></div>
+    <div class="row-wrap" style="margin:10px 0"><button class="btn soft" id="export">Export CSV</button></div>
+    <div class="panel scroll">
       <table>
         <thead><tr><th>#</th><th>Expected</th><th>Transcript</th><th>Digits only</th><th>Naap Bol</th><th>Outcome</th><th>Source</th></tr></thead>
         <tbody id="rows"></tbody>

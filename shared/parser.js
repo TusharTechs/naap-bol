@@ -106,8 +106,13 @@ function titleCase(word) {
 export function parseUtterance(text) {
   const tokens = tokenize(text);
   const actions = [];
+  const spans = []; // spans[k] = [startToken, endToken) behind actions[k], for the live display
   const unparsed = [];
   let i = 0;
+  const add = (action, start, end) => {
+    actions.push(action);
+    spans.push([start, end]);
+  };
 
   while (i < tokens.length) {
     // New customer: "naya customer Meena blouse"
@@ -127,14 +132,14 @@ export function parseUtterance(text) {
         if (!isFiller(tokens[j])) nameParts.push(titleCase(tokens[j]));
         j += 1;
       }
-      actions.push({ type: 'newCustomer', name: nameParts.join(' ') || null, garment });
+      add({ type: 'newCustomer', name: nameParts.join(' ') || null, garment }, nc.start, j);
       i = j;
       continue;
     }
 
     const recall = matchAt(tokens, i, ['command'], ['recall']);
     if (recall) {
-      actions.push({ type: 'recall' });
+      add({ type: 'recall' }, recall.start, recall.end);
       i = recall.end;
       continue;
     }
@@ -146,23 +151,23 @@ export function parseUtterance(text) {
       let j = skipFillers(tokens, field.end);
       const undo = matchAt(tokens, j, ['command'], ['undo']);
       if (undo) {
-        actions.push({ type: 'clear', field: field.key });
+        add({ type: 'clear', field: field.key }, field.start, undo.end);
         i = undo.end;
         continue;
       }
       const num = parseNumberAt(tokens, j);
       if (num) {
-        actions.push({
+        add({
           type: 'set',
           field: field.key,
           value: toInches(num),
           unit: num.unit,
           spoken: tokens.slice(field.start, num.end).join(' '),
           ...(field.fuzzy ? { fuzzyField: true } : {}),
-        });
+        }, field.start, num.end);
         i = num.end;
       } else {
-        actions.push({ type: 'select', field: field.key });
+        add({ type: 'select', field: field.key }, field.start, field.end);
         i = j;
       }
       continue;
@@ -173,10 +178,10 @@ export function parseUtterance(text) {
       if (cmd.key === 'delivery') {
         const j = skipFillers(tokens, cmd.end);
         const day = matchAt(tokens, j, ['day']);
-        actions.push({ type: 'delivery', day: day ? day.key : null });
+        add({ type: 'delivery', day: day ? day.key : null }, cmd.start, day ? day.end : cmd.end);
         i = day ? day.end : j;
       } else {
-        actions.push({ type: cmd.key });
+        add({ type: cmd.key }, cmd.start, cmd.end);
         i = cmd.end;
       }
       continue;
@@ -185,7 +190,7 @@ export function parseUtterance(text) {
     // Bare day ("shukravar") counts as a delivery day.
     const day = matchAt(tokens, i, ['day']);
     if (day && day.key !== 'Tomorrow') {
-      actions.push({ type: 'delivery', day: day.key });
+      add({ type: 'delivery', day: day.key }, day.start, day.end);
       i = day.end;
       continue;
     }
@@ -193,7 +198,7 @@ export function parseUtterance(text) {
     // Bare value: answers "chhabbis ya chhattis?" or fills the selected field.
     const num = parseNumberAt(tokens, i);
     if (num) {
-      actions.push({ type: 'value', value: toInches(num), unit: num.unit });
+      add({ type: 'value', value: toInches(num), unit: num.unit }, num.start, num.end);
       i = num.end;
       continue;
     }
@@ -201,7 +206,7 @@ export function parseUtterance(text) {
     if (!isFiller(tokens[i])) unparsed.push(tokens[i]);
     i += 1;
   }
-  return { actions, unparsed, tokens };
+  return { actions, spans, unparsed, tokens };
 }
 
 /**
@@ -212,7 +217,7 @@ export function parseUtterance(text) {
  */
 export function parseAlternatives(alternatives) {
   const alts = (alternatives || []).filter((a) => a && a.transcript);
-  if (alts.length === 0) return { actions: [], unparsed: [], tokens: [] };
+  if (alts.length === 0) return { actions: [], spans: [], unparsed: [], tokens: [] };
   const primary = parseUtterance(alts[0].transcript);
   const others = alts.slice(1).map((a) => parseUtterance(a.transcript));
   for (const action of primary.actions) {

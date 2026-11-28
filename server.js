@@ -20,6 +20,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -47,7 +48,7 @@ async function serveStatic(req, res, pathname) {
       const data = await readFile(file);
       res.writeHead(200, {
         'Content-Type': MIME[extname(file)] || 'application/octet-stream',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': extname(file) === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
         // The microphone is the whole product: allow it for this origin only.
         'Permissions-Policy': 'microphone=(self)',
         'X-Content-Type-Options': 'nosniff',
@@ -120,6 +121,57 @@ async function transcribe(req, res) {
   }
 }
 
+// Optional: natural Hindi voice for the read-back (Sarvam text-to-speech).
+// Tailors hear the same few phrases all day ("कमर, साढ़े बत्तीस"), so answers are
+// cached in memory: repeat phrases cost nothing and play instantly.
+const ttsCache = new Map();
+const TTS_CACHE_MAX = 400;
+
+async function speak(req, res) {
+  if (!SARVAM_ENABLED) {
+    sendJson(res, 503, { error: 'key not set', provider: 'sarvam' });
+    return;
+  }
+  try {
+    const body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
+    const text = String(body.text || '').trim().slice(0, 300);
+    if (!text) {
+      sendJson(res, 400, { error: 'empty text' });
+      return;
+    }
+    let wav = ttsCache.get(text);
+    if (!wav) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const payload = {
+        text,
+        target_language_code: 'hi-IN',
+        model: process.env.SARVAM_TTS_MODEL || 'bulbul:v3',
+        ...(process.env.SARVAM_TTS_SPEAKER ? { speaker: process.env.SARVAM_TTS_SPEAKER } : {}),
+      };
+      const upstream = await fetch('https://api.sarvam.ai/text-to-speech', {
+        method: 'POST',
+        headers: { 'api-subscription-key': SARVAM_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer));
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok || !Array.isArray(data.audios) || !data.audios[0]) {
+        sendJson(res, 502, { error: 'voice provider error', status: upstream.status });
+        return;
+      }
+      wav = Buffer.from(data.audios[0], 'base64');
+      if (ttsCache.size >= TTS_CACHE_MAX) ttsCache.delete(ttsCache.keys().next().value);
+      ttsCache.set(text, wav);
+    }
+    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'private, max-age=86400' });
+    res.end(wav);
+  } catch (err) {
+    const timedOut = err && err.name === 'AbortError';
+    sendJson(res, timedOut ? 504 : 500, { error: timedOut ? 'voice provider timeout' : 'speech synthesis failed' });
+  }
+}
+
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   if (pathname === '/api/health') return sendJson(res, 200, { ok: true });
@@ -127,6 +179,7 @@ const server = createServer(async (req, res) => {
     return sendJson(res, 200, { sarvam: SARVAM_ENABLED ? 'ready' : 'key not set' });
   }
   if (pathname === '/api/transcribe' && req.method === 'POST') return transcribe(req, res);
+  if (pathname === '/api/speak' && req.method === 'POST') return speak(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405);
     res.end();

@@ -1,9 +1,11 @@
 // App-shell cache so the measurement book opens without network.
 // Speech recognition still needs a connection; the keypad and saved data work offline.
-const CACHE = 'naapbol-v2';
-const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.webmanifest', '/icon.svg',
-  '/shared/numbers.js', '/shared/fields.js', '/shared/parser.js', '/shared/validate.js',
-  '/shared/bench-script.js', '/bench.html', '/bench.js'];
+const CACHE = 'naapbol-v3';
+const SHELL = ['/', '/index.html', '/styles.css', '/manifest.webmanifest', '/icon.svg',
+  '/js/app.js', '/js/store.js', '/js/voice-out.js', '/js/speech-in.js', '/js/figure.js', '/js/slip.js', '/js/dashboard.js',
+  '/shared/numbers.js', '/shared/fields.js', '/shared/parser.js', '/shared/validate.js', '/shared/bench-script.js',
+  '/bench.html', '/bench.js',
+  '/fonts/baloo2-600-devanagari.woff2', '/fonts/baloo2-600-latin.woff2', '/fonts/baloo2-800-devanagari.woff2', '/fonts/baloo2-800-latin.woff2', '/fonts/fonts.css', '/fonts/mukta-400-devanagari.woff2', '/fonts/mukta-400-latin.woff2', '/fonts/mukta-500-devanagari.woff2', '/fonts/mukta-500-latin.woff2', '/fonts/mukta-700-devanagari.woff2', '/fonts/mukta-700-latin.woff2', '/fonts/mukta-800-devanagari.woff2', '/fonts/mukta-800-latin.woff2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
