@@ -15,6 +15,11 @@
 <i>हाथ में टेप, ज़ुबान पे नाप।</i> The tape stays in your hands and the measurements come from your voice.<br>
 <sub>Built by Team Chai Overflow ☕ for India Runs on Voice (Scaler × Wispr Flow)</sub></p>
 
+<p align="center">
+  <a href="https://youtu.be/TLYYHy8JvpU"><img src="docs/demo-thumbnail.jpg" alt="Watch the Naap Bol demo on YouTube (2:27)" width="760"></a><br>
+  <a href="https://youtu.be/TLYYHy8JvpU"><b>▶ Watch the 2.5-minute demo on YouTube</b></a>: a real order dictated with Wispr Flow, one mistake caught and fixed by voice.
+</p>
+
 ![Naap Bol measuring a blouse: the Naap Map draws each line as it is spoken](docs/screenshots/measure.jpg)
 
 <sub>Screenshots use made-up sample customers entered through the app's own Dictate box.</sub>
