@@ -121,6 +121,7 @@ export function normalizeText(text) {
   s = s.replace(/(\d),(\d)/g, '$1.$2');
   s = s.replace(/(?<!\d)\.|\.(?!\d)/g, ' ');
   s = s.replace(/[,;:!?।॥"“”()[\]{}]/g, ' ');
+  s = s.replace(/(^|\s)[-–—•*]+(?=\s|$)/g, ' '); // list bullets and dashes (Wispr Flow writes lists)
   s = s.replace(/(\p{L})-(\p{L})/gu, '$1 $2');
   s = s.replace(/(\d)([a-zऀ-ॿ])/g, '$1 $2'); // "36inch" -> "36 inch"
   s = s.replace(/([a-zऀ-ॿ])(\d)/g, '$1 $2');
