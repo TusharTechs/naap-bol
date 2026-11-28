@@ -161,8 +161,10 @@ flowchart LR
 
 Wispr Flow is one of Naap Bol's voice engines (⚙︎ Settings → Speech engine, or open `/?engine=wispr`).
 
-- **One tap to talk.** In Wispr Flow mode the mic button starts and stops Wispr Flow's hands-free mode through its
-  `wispr-flow://start-hands-free` and `stop-hands-free` deeplinks. Holding the Wispr Flow key works too.
+- **Wispr Flow's own shortcut.** Hold the Wispr Flow key (or use its hands-free shortcut) and speak; the text lands
+  in Naap Bol because the app keeps its capture field focused. We tried Wispr Flow's `wispr-flow://start-hands-free`
+  deeplink for a one-tap mic, but opening it brings the Wispr Flow window to the front and the text lands there, so
+  the app doesn't use it.
 - **No Apply button.** A capture field stays focused. Each dictation is applied the moment Wispr Flow types it,
   then the field clears for the next one. Values are tagged "via Wispr Flow" and count as hands-free.
 - **Whole orders in one breath.** Wispr Flow often formats a long dictation as a bulleted list. The parser

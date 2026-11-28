@@ -98,19 +98,11 @@ mic.onSpeech({
 // ---------------- Wispr Flow as the voice engine ----------------
 // Wispr Flow (desktop app) types whatever is said into the focused field. Naap Bol keeps
 // one capture field focused, applies each dictation the moment it lands, and clears it,
-// so Wispr Flow becomes a speech engine with no Apply button. The mic button starts and
-// stops Wispr Flow's hands-free mode through its deeplinks; holding the Wispr key works too.
+// so Wispr Flow becomes a speech engine with no Apply button. The tailor uses Wispr Flow's
+// own shortcut (hold to talk, or its hands-free shortcut). Wispr Flow's deeplinks are not
+// used: opening one brings the Wispr Flow window to the front, and the text lands there.
 const isWispr = () => store.settings.engine === 'wispr';
 let wisprTimer = null;
-
-function openWisprLink(action) {
-  const a = document.createElement('a');
-  a.href = `wispr-flow://${action}-hands-free`;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
 
 function focusWispr() {
   if (!isWispr() || state.demo || $('settingsDialog').open) return;
@@ -119,19 +111,12 @@ function focusWispr() {
   if (!typing) $('wisprCatch').focus({ preventScroll: true });
 }
 
-function setWisprLive(on) {
-  state.wisprLive = on;
-  $('wisprWrap').classList.toggle('live', on);
-  renderMic();
-}
-
 async function applyWispr() {
   clearTimeout(wisprTimer);
   const box = $('wisprCatch');
   const text = box.value.trim();
   box.value = '';
   if (!text) return;
-  if (state.wisprLive) setWisprLive(false); // Wispr Flow ends hands-free mode when it pastes
   state.viaWispr += 1;
   state.lastVia = 'Wispr Flow';
   if (!state.startedAt) state.startedAt = Date.now();
@@ -141,16 +126,11 @@ async function applyWispr() {
 }
 
 function toggleWispr() {
-  if (state.wisprLive) {
-    openWisprLink('stop');
-    setFeedback('Wispr Flow: लिख रहे हैं… writing');
-    setWisprLive(false);
-  } else {
-    openWisprLink('start');
-    setWisprLive(true);
-    setFeedback('Wispr Flow सुन रहा है · listening. Speak, then tap the mic again.');
-  }
   focusWispr();
+  $('wisprWrap').classList.remove('nudge');
+  void $('wisprWrap').offsetWidth; // restart the nudge animation
+  $('wisprWrap').classList.add('nudge');
+  setFeedback('Wispr Flow की key दबाकर बोलिए · Hold your Wispr Flow key (or its hands-free shortcut) and speak');
 }
 
 $('wisprCatch').addEventListener('input', (e) => {
@@ -260,8 +240,16 @@ async function handleSpeech(alts, source) {
 }
 
 async function runActions(actions, source) {
+  let reviewOpened = false; // a review opened by this same utterance
   for (const action of actions) {
+    // "sunao, haan, bhej do" in one breath would confirm before the read-back is heard.
+    // A confirmation only counts in a later utterance, after the tailor has listened.
+    if (reviewOpened && ['yes', 'send', 'save'].includes(action.type)) {
+      setFeedback('पहले नाप सुन लीजिए, फिर "हाँ" बोलिए · Listen to the read-back, then say "haan"');
+      break;
+    }
     if (state.pending && await answerPending(action, source)) { tutorialHook(action); continue; }
+    if (action.type === 'save') reviewOpened = true;
     switch (action.type) {
       case 'newCustomer': await startCustomer(action.name, action.garment); break;
       case 'openCustomer': await openCustomerByName(action.name); break;
@@ -1040,7 +1028,6 @@ function closeSettings() {
   store.settings.beep = $('beepToggle').checked;
   persist();
   if (state.listening) { mic.stopListening(); state.listening = false; }
-  if (state.wisprLive && !isWispr()) { openWisprLink('stop'); setWisprLive(false); }
   renderEngine();
   if (state.view === 'home') renderHomeView();
 }

@@ -289,11 +289,11 @@ ellipse.m-hit { fill: transparent; }
 .wispr-catch[hidden] { display: none; }
 .wispr-catch:focus-within { border-style: solid; border-color: var(--indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--indigo) 18%, transparent); }
 .wispr-badge { flex: none; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; color: #fff; background: var(--indigo); border-radius: 8px; padding: 3px 8px; }
-.wispr-catch.live .wispr-badge { animation: wisprPulse 1.1s ease-in-out infinite; }
-@keyframes wisprPulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--indigo) 25%, transparent); } }
+.wispr-catch.nudge { animation: wisprNudge 0.9s ease-out 2; }
+@keyframes wisprNudge { 40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--indigo) 30%, transparent); } }
 .wispr-catch textarea { flex: 1; min-width: 0; width: auto; border: 0; box-shadow: none; background: transparent; resize: none; font: inherit; font-size: 0.95rem; color: var(--ink); padding: 2px 0; margin: 0; outline: none; height: 1.6em; min-height: 0; max-height: 1.6em; border-radius: 0; overflow: hidden; }
 .pchip-via { font-size: 0.68rem; font-weight: 800; color: var(--indigo); align-self: center; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .wispr-catch.live .wispr-badge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wispr-catch.nudge { animation: none; } }
 .heard-label { display: flex; gap: 10px; align-items: baseline; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
 .interim { text-transform: none; letter-spacing: 0; font-weight: 500; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .parse { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 34px; margin: 4px 0; }
