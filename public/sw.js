@@ -1,6 +1,6 @@
 // App-shell cache so the measurement book opens without network.
 // Speech recognition still needs a connection; the keypad and saved data work offline.
-const CACHE = 'naapbol-v5';
+const CACHE = 'naapbol-v6';
 const SHELL = ['/', '/index.html', '/styles.css', '/manifest.webmanifest', '/icon.svg',
   '/js/app.js', '/js/store.js', '/js/voice-out.js', '/js/speech-in.js', '/js/figure.js', '/js/slip.js', '/js/dashboard.js',
   '/shared/numbers.js', '/shared/fields.js', '/shared/parser.js', '/shared/validate.js', '/shared/bench-script.js',

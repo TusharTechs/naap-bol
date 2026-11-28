@@ -147,6 +147,11 @@
     <div class="dock-inner">
       <div class="heard" aria-live="polite" title="Tap to type or dictate (Wispr Flow)">
         <div class="heard-label"><span>सुना · Heard</span><span class="interim" id="interim"></span></div>
+        <label class="wispr-catch" id="wisprWrap" hidden>
+          <span class="wispr-badge" id="wisprBadge">Wispr Flow</span>
+          <textarea id="wisprCatch" rows="1" autocomplete="off" spellcheck="false" aria-label="Wispr Flow types here"
+            placeholder="Tap the mic, or hold your Wispr Flow key, and speak · बोलिए"></textarea>
+        </label>
         <div class="parse" id="parse"><span class="parse-empty">Press the mic and speak · माइक दबाकर बोलिए · or tap here to type</span></div>
         <div class="feedback" id="feedback"></div>
       </div>
@@ -187,6 +192,7 @@
           <select id="engineSelect">
             <option value="browser">Browser speech (free, no key)</option>
             <option value="sarvam">Sarvam (needs SARVAM_API_KEY)</option>
+            <option value="wispr">Wispr Flow (desktop app on this computer)</option>
           </select></label>
         <label>Read-back voice
           <select id="voiceSelect">

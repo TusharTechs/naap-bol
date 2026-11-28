@@ -115,8 +115,8 @@ export function normalizeText(text) {
   // "32½" -> "32.5", standalone "½" -> "0.5"
   s = s.replace(/(\d+)\s*([½¼¾])/g, (_, n, f) => String(Number(n) + UNICODE_FRACTIONS[f]));
   s = s.replace(/[½¼¾]/g, (f) => ` ${UNICODE_FRACTIONS[f]} `);
-  // "32 1/2" -> "32.5"
-  s = s.replace(/(\d+)\s+([13])\/([24])\b/g, (_, n, a, b) => String(Number(n) + Number(a) / Number(b)));
+  // "32 1/2", "32 and 1/2" (how Wispr Flow often writes it) -> "32.5"
+  s = s.replace(/(\d+)\s+(?:and\s+|aur\s+|और\s+)?(1\/2|1\/4|3\/4)(?!\d)/g, (_, n, f) => String(Number(n) + { '1/2': 0.5, '1/4': 0.25, '3/4': 0.75 }[f]));
   // keep decimals like 32.5, drop other punctuation
   s = s.replace(/(\d),(\d)/g, '$1.$2');
   s = s.replace(/(?<!\d)\.|\.(?!\d)/g, ' ');

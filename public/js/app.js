@@ -35,6 +35,9 @@ const state = {
   figure: null,
   demo: false,
   tutorial: null, // step index or null
+  viaWispr: 0, // values that arrived through Wispr Flow on this order
+  wisprLive: false,
+  lastVia: null,
   query: '',
 };
 
@@ -92,7 +95,79 @@ mic.onSpeech({
   state: (on) => { state.listening = on; renderMic(); },
 });
 
+// ---------------- Wispr Flow as the voice engine ----------------
+// Wispr Flow (desktop app) types whatever is said into the focused field. Naap Bol keeps
+// one capture field focused, applies each dictation the moment it lands, and clears it,
+// so Wispr Flow becomes a speech engine with no Apply button. The mic button starts and
+// stops Wispr Flow's hands-free mode through its deeplinks; holding the Wispr key works too.
+const isWispr = () => store.settings.engine === 'wispr';
+let wisprTimer = null;
+
+function openWisprLink(action) {
+  const a = document.createElement('a');
+  a.href = `wispr-flow://${action}-hands-free`;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function focusWispr() {
+  if (!isWispr() || state.demo || $('settingsDialog').open) return;
+  const active = document.activeElement;
+  const typing = active && active !== $('wisprCatch') && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+  if (!typing) $('wisprCatch').focus({ preventScroll: true });
+}
+
+function setWisprLive(on) {
+  state.wisprLive = on;
+  $('wisprWrap').classList.toggle('live', on);
+  renderMic();
+}
+
+async function applyWispr() {
+  clearTimeout(wisprTimer);
+  const box = $('wisprCatch');
+  const text = box.value.trim();
+  box.value = '';
+  if (!text) return;
+  if (state.wisprLive) setWisprLive(false); // Wispr Flow ends hands-free mode when it pastes
+  state.viaWispr += 1;
+  state.lastVia = 'Wispr Flow';
+  if (!state.startedAt) state.startedAt = Date.now();
+  await handleSpeech([{ transcript: text }], 'voice');
+  state.lastVia = null;
+  focusWispr();
+}
+
+function toggleWispr() {
+  if (state.wisprLive) {
+    openWisprLink('stop');
+    setFeedback('Wispr Flow: लिख रहे हैं… writing');
+    setWisprLive(false);
+  } else {
+    openWisprLink('start');
+    setWisprLive(true);
+    setFeedback('Wispr Flow सुन रहा है · listening. Speak, then tap the mic again.');
+  }
+  focusWispr();
+}
+
+$('wisprCatch').addEventListener('input', (e) => {
+  clearTimeout(wisprTimer);
+  // Wispr Flow pastes a whole dictation at once; typed text waits for a pause.
+  const pasted = !e.inputType || e.inputType === 'insertFromPaste' || e.inputType === 'insertReplacementText';
+  wisprTimer = setTimeout(applyWispr, pasted ? 250 : 1200);
+});
+$('wisprCatch').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); applyWispr(); }
+});
+$('wisprCatch').addEventListener('click', (e) => e.stopPropagation());
+window.addEventListener('focus', () => setTimeout(focusWispr, 0));
+document.addEventListener('click', () => setTimeout(focusWispr, 0));
+
 async function toggleMic() {
+  if (isWispr()) { toggleWispr(); return; }
   if (store.settings.engine === 'sarvam' && state.sarvam === 'ready') {
     if (state.recording) {
       state.recording = false;
@@ -169,6 +244,7 @@ function renderParse(parsed) {
     }
     i = e;
   }
+  if (state.lastVia) html = `<span class="pchip-via">via ${esc(state.lastVia)}</span>${html}`;
   box.innerHTML = html;
 }
 
@@ -227,6 +303,7 @@ function startCustomerSync(name, garment) {
   state.history = [];
   state.handsFree = 0;
   state.taps = 0;
+  state.viaWispr = 0;
   state.startedAt = Date.now();
   state.selectedField = fieldsFor(c.garment)[0];
   return c;
@@ -460,7 +537,7 @@ async function saveDraft(announce = true) {
   Object.assign(set, {
     garment: state.draft.garment, values, delivery: state.draft.delivery,
     dueDate: dueDateFrom(state.draft.delivery, new Date(set.date)),
-    stats: { handsFree: state.handsFree, taps: state.taps, seconds: Math.round((Date.now() - (state.startedAt || Date.now())) / 1000) },
+    stats: { handsFree: state.handsFree, taps: state.taps, viaWispr: state.viaWispr, engine: store.settings.engine, seconds: Math.round((Date.now() - (state.startedAt || Date.now())) / 1000) },
   });
   c.garment = state.draft.garment;
   persist();
@@ -488,7 +565,7 @@ function openSheet(title, bodyHtml, buttons = []) {
   }
   $('sheet').hidden = false;
 }
-function closeSheet() { $('sheet').hidden = true; }
+function closeSheet() { $('sheet').hidden = true; setTimeout(focusWispr, 0); }
 
 function openChooseSheet(field, candidates, suggested) {
   openSheet(`${FIELDS[field].hi} · ${FIELDS[field].en}`, `
@@ -735,6 +812,7 @@ function openCustomer(c) {
   state.history = [];
   state.handsFree = 0;
   state.taps = 0;
+  state.viaWispr = 0;
   state.startedAt = Date.now();
   state.selectedField = fieldsFor(c.garment)[0];
   show('measure');
@@ -801,22 +879,25 @@ function renderMeasure(popField) {
 }
 
 function renderMic() {
-  const on = state.listening || state.recording;
+  const on = state.listening || state.recording || state.wisprLive;
   const btn = $('micBtn');
   btn.setAttribute('aria-pressed', String(on));
   btn.setAttribute('aria-label', on ? 'Stop listening' : 'Start listening');
-  $('micLabel').textContent = state.recording ? 'रोकें' : on ? 'सुन रही हूँ' : 'बोलिए';
+  $('micLabel').textContent = state.recording || state.wisprLive ? 'रोकें' : on ? 'सुन रही हूँ' : 'बोलिए';
   $('engineDot').className = `dot ${on ? 'live' : engineReady() ? 'ready' : 'warn'}`;
   if (!on) btn.style.setProperty('--level', '0');
 }
 
 function engineReady() {
+  if (isWispr()) return true;
   return store.settings.engine === 'sarvam' ? state.sarvam === 'ready' : mic.speechSupport.browser;
 }
 
 function renderEngine() {
   const voice = state.sarvam === 'ready' && store.settings.voice !== 'browser' ? 'natural voice' : (hasHindiVoice() ? 'Hindi voice' : 'basic voice');
-  $('engineLabel').textContent = store.settings.engine === 'sarvam'
+  $('wisprWrap').hidden = !isWispr();
+  if (isWispr()) setTimeout(focusWispr, 0);
+  $('engineLabel').textContent = isWispr() ? `Wispr Flow · ${voice}` : store.settings.engine === 'sarvam'
     ? (state.sarvam === 'ready' ? `Sarvam · ${voice}` : 'Sarvam: key not set')
     : (mic.speechSupport.browser ? `${store.settings.lang} · ${voice}` : 'No speech: use Dictate');
   $('settingsNote').textContent = `Sarvam: ${state.sarvam}. Browser speech: ${mic.speechSupport.browser ? 'available' : 'not available here'}. Phone Hindi voice: ${hasHindiVoice() ? 'yes' : 'no'}.`;
@@ -959,6 +1040,7 @@ function closeSettings() {
   store.settings.beep = $('beepToggle').checked;
   persist();
   if (state.listening) { mic.stopListening(); state.listening = false; }
+  if (state.wisprLive && !isWispr()) { openWisprLink('stop'); setWisprLive(false); }
   renderEngine();
   if (state.view === 'home') renderHomeView();
 }
@@ -1050,6 +1132,9 @@ async function init() {
     state.sarvam = (await res.json()).sarvam;
   } catch { state.sarvam = 'key not set'; }
   if (store.settings.engine === 'sarvam' && state.sarvam !== 'ready') store.settings.engine = 'browser';
+  // "?engine=wispr" opens straight into Wispr Flow mode (handy for demos and the bench).
+  const wanted = new URLSearchParams(location.search).get('engine');
+  if (['wispr', 'browser'].includes(wanted)) { store.settings.engine = wanted; persist(); }
   renderEngine();
   if (store.consent) { show('home'); checkCardLink(); } else { show('consent'); animateWelcome(); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

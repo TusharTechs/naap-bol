@@ -138,6 +138,19 @@ test('English and code-mixed dictation', () => {
   ]);
 });
 
+test('Wispr Flow style output: punctuation, capitals, written fractions and English', () => {
+  assert.deepEqual(sets('Seena 36, kamar 32 and a half, baju 21.75.'), [['chest', 36], ['waist', 32.5], ['sleeve_length', 21.75]]);
+  assert.deepEqual(sets('Chest 36. Waist 32½. Shoulder 14 and a quarter.'), [['chest', 36], ['waist', 32.5], ['shoulder', 14.25]]);
+  assert.deepEqual(sets('Length 15 and 1/2'), [['length', 15.5]]);
+  assert.deepEqual(sets('Armhole 16 3/4, sleeve round 11 aur 1/4'), [['armhole', 16.75], ['sleeve_round', 11.25]]);
+  assert.deepEqual(sets('Shoulder: 14.5"'), [['shoulder', 14.5]]);
+  assert.deepEqual(sets('सीना 36, कमर साढ़े 32, बाजू पौने 22।'), [['chest', 36], ['waist', 32.5], ['sleeve_length', 21.75]]);
+  const types = (t) => parseUtterance(t).actions.map((a) => a.type);
+  assert.deepEqual(types('New customer Meena, blouse.'), ['newCustomer']);
+  assert.deepEqual(types('Meena kholo.'), ['openCustomer']);
+  assert.deepEqual(types('Delivery Friday. Bhej do.'), ['delivery', 'send']);
+});
+
 test('corrections: "kamar nahi saadhe teentees" replaces, "kamar galat" clears, "galat" undoes', () => {
   assert.deepEqual(sets('kamar nahi, saadhe taintees'), [['waist', 33.5]]);
   assert.deepEqual(parseUtterance('kamar galat').actions, [{ type: 'clear', field: 'waist' }]);
