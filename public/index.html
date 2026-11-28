@@ -61,6 +61,7 @@
         <div class="hero-actions">
           <button class="btn primary" id="newCustomerBtn">+ नया कस्टमर</button>
           <button class="btn soft" id="demoBtn">▶ Watch demo</button>
+          <button class="btn soft" id="scanBtn">⌗ Scan naap card</button>
           <button class="btn ghost" id="tutorialBtn">? How it works</button>
         </div>
       </div>
@@ -215,6 +216,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="demo-caption" id="demoCaption" hidden><span class="badge-demo">DEMO · simulated input</span><span id="demoText"></span></div>
   <canvas id="slipCanvas" hidden></canvas>
+  <script src="/vendor/qrcode.min.js" defer></script>
   <script type="module" src="/js/app.js"></script>
 </body>
 </html>

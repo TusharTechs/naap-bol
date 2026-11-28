@@ -84,7 +84,7 @@ export function formatOrderNo(n) {
 /** Every order across customers, newest first. */
 export function allOrders(store) {
   const out = [];
-  for (const c of store.customers) for (const s of c.sets || []) out.push({ customer: c, set: s });
+  for (const c of store.customers) for (const s of c.sets || []) if (!s.imported) out.push({ customer: c, set: s });
   return out.sort((a, b) => new Date(b.set.date) - new Date(a.set.date));
 }
 

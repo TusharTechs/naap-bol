@@ -11,6 +11,7 @@ import * as mic from './speech-in.js';
 import { mountFigure, FIELD_GUIDE } from './figure.js';
 import { drawSlip, slipText } from './slip.js';
 import { renderHome } from './dashboard.js';
+import { cardUrl, decodeCard } from '/shared/card.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -602,8 +603,9 @@ async function sendSlip() {
   const c = customer();
   const order = { customer: c.name, garment: set.garment, values: set.values, delivery: set.delivery, dueDate: set.dueDate, orderNo: set.orderNo, date: set.date };
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const canvas = drawSlip($('slipCanvas'), order, store.shop);
-  const text = slipText(order, store.shop);
+  const link = cardUrl(location.origin, { name: c.name, garment: set.garment, values: set.values, date: set.date });
+  const canvas = drawSlip($('slipCanvas'), order, store.shop, link);
+  const text = slipText(order, store.shop, link);
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
   const file = blob ? new File([blob], `${formatOrderNo(set.orderNo)}-${c.name}.png`, { type: 'image/png' }) : null;
   if (file && navigator.canShare && navigator.canShare({ files: [file] }) && !state.demo) {
@@ -620,6 +622,75 @@ async function sendSlip() {
     { label: 'Close', className: 'ghost', onClick: closeSheet },
   ]);
   await speak({ hi: 'पर्ची तैयार है', en: 'Slip ready' });
+}
+
+// ---------------- Naap Card: scan or open a customer's portable measurements ----------------
+let scanStream = null;
+function stopScan() {
+  if (scanStream) scanStream.getTracks().forEach((t) => t.stop());
+  scanStream = null;
+}
+
+async function openScan() {
+  const canScan = 'BarcodeDetector' in window && navigator.mediaDevices;
+  openSheet('नाप कार्ड स्कैन · Scan a Naap Card', `
+    ${canScan ? '<video id="scanVideo" playsinline muted style="width:100%;border-radius:16px;background:#000;max-height:320px;object-fit:cover"></video><p class="muted small">Point the camera at the QR code on the customer\'s slip.</p>'
+    : '<p class="muted small">This browser cannot scan QR codes. Paste the Naap Card link instead.</p>'}
+    <label class="settings" style="display:block">Or paste the card link<input id="cardPaste" placeholder="https://…/#card=…"></label>`, [
+    { label: 'Use link', className: 'primary', onClick: () => { const v = $('cardPaste').value.trim(); if (v) { stopScan(); importCardCode(v); } } },
+    { label: 'Close', className: 'ghost', onClick: () => { stopScan(); closeSheet(); } },
+  ]);
+  if (!canScan) return;
+  try {
+    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = $('scanVideo');
+    video.srcObject = scanStream;
+    await video.play();
+    const loop = async () => {
+      if (!scanStream || $('sheet').hidden) { stopScan(); return; }
+      try {
+        const codes = await detector.detect(video);
+        const hit = codes.find((c) => String(c.rawValue).includes('#card='));
+        if (hit) { stopScan(); importCardCode(hit.rawValue); return; }
+      } catch { /* frame not ready */ }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } catch {
+    toast('Camera not available. Paste the link instead.');
+  }
+}
+
+function importCardCode(code) {
+  let card;
+  try { card = decodeCard(code); } catch (err) { toast(`✗ ${err.message}`); return; }
+  const rows = Object.entries(card.values).map(([f, v]) => `<tr><td>${FIELDS[f].hi} <span class="muted small">${FIELDS[f].en}</span></td><td>${formatInches(v)}″</td></tr>`).join('');
+  openSheet(`नाप कार्ड · ${card.name}`, `
+    <p class="muted small">${GARMENTS[card.garment].hi} · measured ${card.date || ''}. Imported cards are kept separate from your own orders.</p>
+    <table class="review-table">${rows}</table>`, [
+    { label: 'Add to my book · जोड़ें', className: 'primary', onClick: () => addImportedCard(card) },
+    { label: 'Cancel', className: 'ghost', onClick: closeSheet },
+  ]);
+}
+
+function addImportedCard(card) {
+  let c = store.customers.find((x) => x.name.toLowerCase() === card.name.toLowerCase());
+  if (!c) {
+    c = { id: uid(), name: card.name, phone: '', garment: card.garment, sets: [], createdAt: new Date().toISOString() };
+    store.customers.unshift(c);
+  }
+  c.sets.push({ id: uid(), imported: true, garment: card.garment, values: card.values, date: card.date ? new Date(card.date).toISOString() : new Date().toISOString() });
+  persist();
+  closeSheet();
+  if (location.hash.startsWith('#card=')) history.replaceState(null, '', location.pathname);
+  toast(`✓ ${card.name}: naap card added`);
+  openCustomer(c);
+  speak({ hi: `${c.name} का नाप कार्ड जुड़ गया। बोलिए पुराना नाप`, en: 'Naap card added. Say purana naap to use it' });
+}
+
+function checkCardLink() {
+  if (location.hash.startsWith('#card=') && store.consent) importCardCode(location.hash);
 }
 
 // ---------------- rendering ----------------
@@ -663,7 +734,8 @@ function renderMeasure(popField) {
   $('deliveryChip').textContent = state.draft.delivery
     ? `📅 ${DAY_HI[state.draft.delivery] || state.draft.delivery} · ${new Date(dueDateFrom(state.draft.delivery)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
     : '📅 Delivery –';
-  $('visitChip').textContent = c.sets.length ? `${c.sets.length} earlier visit${c.sets.length > 1 ? 's' : ''}` : 'First visit';
+  const earlier = c.sets.filter((s) => s.id !== state.draft.savedSetId).length;
+  $('visitChip').textContent = earlier ? `${earlier} earlier visit${earlier > 1 ? 's' : ''}` : 'First visit';
   document.querySelectorAll('[data-garment]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.garment === garment)));
 
   // guide bar
@@ -888,11 +960,14 @@ $('consentOk').addEventListener('click', () => {
   store.consent = true;
   persist();
   show('home');
+  checkCardLink();
   if (!store.onboarded) setTimeout(() => toast('New here? Tap “How it works” for a 1-minute voice tutorial'), 600);
 });
 $('newCustomerBtn').addEventListener('click', openNewCustomer);
 $('demoBtn').addEventListener('click', runDemo);
 $('tutorialBtn').addEventListener('click', startTutorial);
+$('scanBtn').addEventListener('click', openScan);
+window.addEventListener('hashchange', checkCardLink);
 $('coachSkip').addEventListener('click', () => { state.tutorial = null; renderCoach(); });
 $('search').addEventListener('input', (e) => { state.query = e.target.value; renderHomeView(); });
 $('backHome').addEventListener('click', () => { if (state.listening) toggleMic(); stopSpeaking(); state.customerId = null; state.draft = null; state.pending = null; show('home'); });
@@ -954,8 +1029,7 @@ async function init() {
   } catch { state.sarvam = 'key not set'; }
   if (store.settings.engine === 'sarvam' && state.sarvam !== 'ready') store.settings.engine = 'browser';
   renderEngine();
-  if (store.consent) show('home');
-  else { show('consent'); animateWelcome(); }
+  if (store.consent) { show('home'); checkCardLink(); } else { show('consent'); animateWelcome(); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 init();

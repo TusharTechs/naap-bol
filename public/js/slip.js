@@ -25,11 +25,11 @@ function tapeBorder(ctx, w, y) {
 /**
  * Draw the slip. `order` = { customer, garment, values{field:number}, delivery, dueDate, orderNo, date }
  */
-export function drawSlip(canvas, order, shop) {
+export function drawSlip(canvas, order, shop, cardLink = null) {
   const fields = GARMENTS[order.garment].fields.filter((f) => typeof order.values[f] === 'number');
   const scale = 2;
   const W = 720;
-  const H = 360 + fields.length * 62 + 120;
+  const H = 360 + fields.length * 62 + (cardLink ? 290 : 120);
   canvas.width = W * scale;
   canvas.height = H * scale;
   const ctx = canvas.getContext('2d');
@@ -107,7 +107,40 @@ export function drawSlip(canvas, order, shop) {
   ctx.textAlign = 'right';
   ctx.fillText('Naap Bol · नाप बोल', W - 36, y + 74);
   ctx.textAlign = 'left';
+  if (cardLink && window.qrcode) {
+    const size = 176;
+    const qx = W - 28 - size;
+    const qy = y + 90;
+    drawQr(ctx, cardLink, qx, qy, size);
+    ctx.fillStyle = C.ink;
+    ctx.font = `800 24px ${DISPLAY}`;
+    ctx.fillText('नाप कार्ड · Naap Card', 36, qy + 40);
+    ctx.fillStyle = C.muted;
+    ctx.font = `500 18px ${FONT}`;
+    ctx.fillText('आपका नाप, आपके पास। किसी भी दर्ज़ी से स्कैन करवाएँ।', 36, qy + 74);
+    ctx.fillText('Your measurements, yours to keep: any Naap Bol tailor', 36, qy + 100);
+    ctx.fillText('can scan this code to copy them.', 36, qy + 124);
+  }
   return canvas;
+}
+
+function drawQr(ctx, text, x, y, size) {
+  const qr = window.qrcode(0, 'L');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cell = Math.floor((size / (n + 8)) * 2) / 2; // whole half-pixels keep modules crisp
+  const quiet = cell * 4; // scanners need a 4-module white margin
+  const box = cell * n + quiet * 2;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, box, box);
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < n; r += 1) {
+    for (let c = 0; c < n; c += 1) {
+      if (qr.isDark(r, c)) ctx.fillRect(x + quiet + c * cell, y + quiet + r * cell, cell, cell);
+    }
+  }
+  return box;
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -120,7 +153,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function slipText(order, shop) {
+export function slipText(order, shop, cardLink = null) {
   const fields = GARMENTS[order.garment].fields.filter((f) => typeof order.values[f] === 'number');
   return [
     `*${shop.name || 'नाप पर्ची'}* · ${formatOrderNo(order.orderNo)}`,
@@ -128,6 +161,7 @@ export function slipText(order, shop) {
     ...fields.map((f) => `• ${FIELDS[f].hi} (${FIELDS[f].en}): ${formatInches(order.values[f])}"`),
     `Delivery: ${order.dueDate ? fmtDate(order.dueDate) : (order.delivery || '-')}`,
     shop.phone ? `Call: ${shop.phone}` : '',
+    cardLink ? `Naap Card (open to save your measurements): ${cardLink}` : '',
     '— Naap Bol',
   ].filter(Boolean).join('\n');
 }
