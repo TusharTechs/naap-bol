@@ -225,6 +225,7 @@ a { color: var(--maroon); }
   padding: 8px; position: sticky; top: 80px; display: grid; place-items: center; overflow: hidden;
 }
 .naap-map { width: 100%; max-height: min(560px, calc(100vh - 330px)); min-height: 260px; overflow: visible; }
+.naap-map-blouse { max-height: min(420px, calc(100vh - 330px)); }
 @media (max-width: 860px) { .figure-panel { position: static; } .naap-map { max-height: 280px; } }
 .fig-line { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
 .fig-garment { fill: color-mix(in srgb, var(--turmeric) 22%, transparent); stroke: none; }
@@ -338,6 +339,8 @@ ellipse.m-hit { fill: transparent; }
   border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 18px 8px; cursor: pointer;
   font-family: var(--display); font-size: 2.6rem; font-weight: 800; transition: all 0.2s var(--ease);
 }
+.choice-tag { display: block; font-family: var(--font); font-style: normal; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--muted); margin-bottom: 4px; }
+.choice.suggested .choice-tag { color: var(--maroon); }
 .choice small { display: block; font-family: var(--font); font-size: 1rem; font-weight: 600; color: var(--muted); }
 .choice:hover, .choice.suggested { border-color: var(--maroon); color: var(--maroon); }
 .review-table { width: 100%; border-collapse: collapse; }
@@ -390,6 +393,7 @@ dialog.settings::backdrop { background: rgba(20, 10, 5, 0.42); }
   .parse::-webkit-scrollbar { display: none; }
   .pchip, .tok { flex: none; white-space: nowrap; }
   .naap-map { height: 230px; max-height: 230px; min-height: 0; width: 100%; }
+  .naap-map-blouse { height: 250px; max-height: 250px; }
   .figure-panel { padding: 6px; }
   .measure-head .segmented { margin-left: 54px; }
 }

@@ -493,7 +493,7 @@ function closeSheet() { $('sheet').hidden = true; }
 function openChooseSheet(field, candidates, suggested) {
   openSheet(`${FIELDS[field].hi} · ${FIELDS[field].en}`, `
     <p>${suggested ? 'That value cannot be right for this measurement. Did you mean:' : 'These two sound alike. Which one did you say?'}</p>
-    <div class="choice-row">${candidates.map((v, i) => `<button class="choice${suggested && i === 0 ? ' suggested' : ''}" data-choice="${v}">${formatInches(v)}<small>${speakHindi(v)}</small></button>`).join('')}</div>
+    <div class="choice-row">${candidates.map((v, i) => `<button class="choice${suggested && i === 0 ? ' suggested' : ''}" data-choice="${v}">${suggested ? `<em class="choice-tag">${i === 0 ? 'ठीक लगता है · fits' : 'सुना · heard, out of range'}</em>` : ''}${formatInches(v)}<small>${speakHindi(v)}</small></button>`).join('')}</div>
     <p class="muted small">Say the number, or tap · बोलकर या दबाकर चुनें</p>`, [
     { label: 'Neither · दोबारा बोलूँगी', className: 'ghost', onClick: () => runActions([{ type: 'no' }], 'tap') },
   ]);

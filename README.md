@@ -1,22 +1,68 @@
 # Naap Bol · नाप बोल
 
-**A hands-free voice measurement book for India's tailors.**
-*Haath mein tape, zubaan pe naap.* With the tape in your hands, the measurements come from your voice.
+[![CI](https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml/badge.svg)](https://github.com/TusharTechs/naap-bol/actions/workflows/ci.yml)
+![No keys needed](https://img.shields.io/badge/docker%20compose%20up-no%20keys%20needed-2b3a67)
+![License MIT](https://img.shields.io/badge/license-MIT-7a2e1d)
 
-A tailor measuring a customer has both hands on the tape. Today she stops after every number to
-write in a notebook, or calls it out to a helper. The numbers are spoken in Hindi idiom
-("sava chalees" is 40¼, "paune baais" is 21¾, "saadhe battis" is 32½), and numbers that sound
-alike, such as *chhabbis* and *chhattis* (26 and 36), get mixed up. Lost slips and wrong numbers
-lead to re-measuring and re-stitching.
+**A hands-free voice order book for India's tailors.**
+*Haath mein tape, zubaan pe naap.* The tape stays in your hands and the measurements come from your voice.
 
-With Naap Bol she just keeps measuring and speaks:
+![Naap Bol measuring a blouse: the Naap Map draws each line as it is spoken](docs/screenshots/measure.jpg)
 
-> **"Seena chhattis, kamar battis aur aadha, baju paune baais…"**
+<sub>Screenshots use made-up sample customers entered through the app's own Dictate box.</sub>
 
-Every value is echoed back in Hindi. If a number could be confused, the app asks
-**"chhabbis ya chhattis?"**. "Galat" undoes the last value. For a returning customer,
-**"purana naap"** brings back the last visit, and any change of more than 3 inches is confirmed.
-**"Bhej do"** sends the customer a measurement slip on WhatsApp.
+---
+
+## The problem
+
+India has millions of neighbourhood tailors, most of them in one-room shops. While measuring a customer
+the tailor has both hands on the tape, so she stops after every number to write it in a notebook or calls
+it out to a helper. The numbers come in Hindi idiom: "sava chalees" is 40¼, "paune baais" is 21¾,
+"saadhe battis" is 32½. Numbers that sound alike, like *chhabbis* and *chhattis* (26 and 36), get mixed up.
+Slips get lost, and a wrong number means cloth cut wrong and stitched twice.
+
+Generic voice typing does not fix this. It writes "साढ़े बत्तीस" as words, can't tell a waist from a
+wrist, and never asks when it's unsure.
+
+## What Naap Bol does
+
+The tailor keeps measuring and speaks:
+
+> **"Seena chhattis, kamar battis aur aadha, baju paune gyarah…"**
+
+| | |
+|---|---|
+| **Speaks Hindi tailoring idiom** | sava, paune, saadhe, dedh, dhaai, "aur aadha", in Devanagari or Roman script, plus English and digits |
+| **Talks back** | Every value is echoed in a natural Hindi voice ("कमर, साढ़े बत्तीस"), then it prompts the next field ("अब बाजू लंबाई") |
+| **Asks instead of guessing** | Look-alike numbers ("छब्बीस या छत्तीस?"), impossible values (armhole "tees" → did you mean 13?), and changes of more than 3″ since the last visit |
+| **Naap Map** | A line-art figure where each measurement line draws itself as it's spoken. Tap any line for a how-to-measure guide, which also works as a trainee aid |
+| **Order book** | Order numbers, delivery days ("delivery shukravar"), a due list sorted by overdue, today and upcoming, and a customer list with search and waist trend |
+| **Returning customers** | "Meena kholo" opens her card, "purana naap" loads the last visit, and she only says what changed. Names match across scripts (मीना = Meena) |
+| **Slip on WhatsApp** | "Bhej do" makes a branded slip image and shares it |
+| **Naap Card** | A QR on every slip carries the measurements. Another Naap Bol tailor scans it to copy them, so the customer owns her data and can take it anywhere |
+| **Fully hands-free** | Start to slip without a single tap. The screen tracks hands-free versus tapped values and the time per order |
+
+<table>
+<tr>
+<td width="58%"><img src="docs/screenshots/home.jpg" alt="Order book with deliveries and customers"></td>
+<td width="42%"><img src="docs/screenshots/safety-check.jpg" alt="Safety check: armhole heard as 30, did you mean 13?"></td>
+</tr>
+<tr>
+<td><b>Order book.</b> Today's deliveries, overdue orders, customers and weekly numbers.</td>
+<td><b>Asks instead of guessing.</b> "Tees" (30) can't be an armhole, so it offers its look-alike, 13.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/slip.jpg" alt="Measurement slip with Naap Card QR"></td>
+<td width="50%"><img src="docs/screenshots/phone.jpg" alt="Phone layout mid-measurement"></td>
+</tr>
+<tr>
+<td><b>Slip and Naap Card.</b> Every value was read back and confirmed. The QR moves the measurements to any tailor.</td>
+<td><b>Built for the phone on the counter.</b> One big mic, a guided next field, Hindi first.</td>
+</tr>
+</table>
 
 Theme: **Livelihoods and small business**.
 
@@ -28,67 +74,94 @@ Theme: **Livelihoods and small business**.
 docker compose up --build
 ```
 
-Open **http://localhost:3000** in Chrome, on desktop or Android. Chrome is needed for in-browser speech recognition.
+Open **http://localhost:3000** in Chrome, on desktop or Android. In-browser speech recognition needs Chrome.
 
-- **No keys are needed.** The main screen and the full flow work with the browser's speech recognition.
-- **No microphone?** Press **▶ Sample input** on the home screen. It runs a labelled sequence of typed transcripts
-  through the same pipeline, including a "chhabbis ya chhattis?" question.
-- **Optional:** Sarvam speech-to-text. Copy `.env.example` to `.env`, set `SARVAM_API_KEY`, restart, and
-  choose *Sarvam* in ⚙︎ Settings. Without a key the app shows "key not set" and keeps working.
+- **No keys needed.** The main screen and the full voice flow work with the browser's speech recognition and voice.
+- **No microphone?** Press **▶ Watch demo** on the home screen. It runs a captioned sequence of typed transcripts
+  through the same pipeline, including a look-alike question, in a sandbox that leaves your data untouched.
+- **First time?** **? How it works** is a four-step voice tutorial.
+- **Optional:** Sarvam AI speech. Copy `.env.example` to `.env`, set `SARVAM_API_KEY`, and restart. Read-backs then
+  use Sarvam's natural Hindi voice (bulbul), and Sarvam speech-to-text (saarika) becomes available in ⚙︎ Settings.
+  Without a key the app says "key not set" and carries on with the browser.
 
-Without Docker, run `npm start` (Node 20+, no npm dependencies), and use `npm test` for the parser tests.
+Without Docker, run `npm start` (Node 20+, **zero npm dependencies**). Run the tests with `npm test`.
 
 ## What you can say
 
 | Say (Hindi / Hinglish / English) | What happens |
 |---|---|
-| `naya customer Meena blouse` · `नया कस्टमर सुनीता सूट` | Creates or opens the customer and the garment template |
-| `seena chhattis` · `कमर साढ़े बत्तीस` · `chest thirty-six` | Fills the field; beep plus a Hindi echo ("कमर, साढ़े बत्तीस") |
+| `naya customer Meena blouse` · `नया कस्टमर सुनीता सूट` | New order with the garment template and an order number |
+| `seena chhattis` · `कमर साढ़े बत्तीस` · `chest thirty-six` | Fills the field, beeps, echoes in Hindi and prompts the next field |
 | `baju paune baais` · `armhole sava satrah` · `kamar 32 aur aadha` | Fraction idiom: paune −¼, sava +¼, saadhe / aur aadha +½, dedh 1½, dhaai 2½ |
 | `galat` · `phir se` | Undo the last value |
-| `kamar galat` | Clear one field |
-| `kamar nahi, saadhe taintees` | Replace one field |
-| `purana naap` | Load the last visit; say only what changed |
+| `kamar galat` · `kamar nahi, saadhe taintees` | Clear or replace one field |
+| `Meena kholo` · `मीना का नाप` · `open Seema` | Open a customer by name |
+| `purana naap` | Load the last visit, then say only what changed |
 | `delivery shukravar` · `डिलीवरी परसों` | Set the delivery day |
-| `save` · `sunao` | Read back every value, then confirm |
-| `bhej do` | Share the slip (WhatsApp / share sheet) |
-| `haan` / `nahi` | Answer a question from the app |
+| `sunao` · `save` | Read back every value, then confirm with `haan` |
+| `bhej do` | Share the slip with its Naap Card |
+| `haan` / `nahi` | Answer the app's question |
 
-Fields: blouse (chest, waist, shoulder, length, sleeve length, sleeve round, armhole, front neck, back neck) and
-salwar-kameez (adds hip, salwar length, mohri, thigh). Units: inches; "cm" is converted to inches.
+Garments: **blouse** (chest, waist, shoulder, length, sleeve length, sleeve round, armhole, front neck, back neck)
+and **salwar-kameez** (adds hip, salwar length, mohri, thigh). Units are inches, and "cm" is converted.
+
+Keyboard: **Space** toggles the mic and **/** opens the Dictate box.
 
 ## How it works
 
-```
-speech (browser Web Speech hi-IN, or Sarvam)  ─┐
-typed / Wispr Flow dictation (Dictate box)    ─┼─► parser ─► safety checks ─► tile + beep + Hindi echo
-                                                │   (rules)    (range, look-alike numbers, change since last visit)
-                                                └─► commands: undo · recall · review · send · delivery
+```mermaid
+flowchart LR
+  A["🎙️ Browser speech hi-IN<br/>(5 alternatives + confidence)"] --> P
+  B["Sarvam saarika STT<br/>(optional, via server)"] --> P
+  C["⌨️ Dictate box / Wispr Flow<br/>keypad with ¼ ½ ¾"] --> P
+  P["Parser<br/>shared/parser.js<br/>deterministic rules"] --> V["Safety checks<br/>shared/validate.js"]
+  V -->|ok| T["Tile + Naap Map line<br/>beep + Hindi echo"]
+  V -->|unsure| Q["Ask: 26 या 36?<br/>did you mean 13?"]
+  Q -->|haan / tap / say number| T
+  T --> S["Order book<br/>localStorage, on the phone"]
+  S --> W["Slip + Naap Card QR<br/>WhatsApp share"]
+  W -.->|scan| S
 ```
 
-- **The parser is deterministic. No AI guesses numbers.** `shared/numbers.js` knows Hindi number words 1–60 in
-  Devanagari and Roman spellings, English numbers, digits (including Devanagari digits and ½ ¼ ¾) and
-  the tailor fraction idiom. `shared/parser.js` maps field names and commands. Speech engines misspell
-  words, so both scripts use a phonetic key (कंथा → कंधा, chhatis → chhattees). Field names tolerate one
-  phonetic edit. **Numbers are never fuzzy-matched**, and retroflex and dental sounds are kept apart so
-  60 (साठ) can never become 7 (सात).
-- **Safety checks** live in `shared/validate.js`. One wrong number means wrongly cut cloth, so the app asks
-  instead of guessing:
-  - **Look-alike numbers** (26/36, 29/39, 32/42, 14/40…): the app asks when the recogniser's own alternatives
-    disagree, or when its confidence is low.
-  - **Impossible values** (shoulder "chalees" = 40): the app offers the look-alike that fits (14).
-  - **History:** a change of more than 3 inches since the last visit is confirmed.
-- **Read-back:** every value is spoken back in Hindi, and the review reads the whole card before saving.
-- **Data stays on the phone** (localStorage). The app keeps no account and no server database. Audio is not stored.
+- **The parser is deterministic: no AI guesses numbers.** `shared/numbers.js` knows Hindi number words 1–60
+  in Devanagari and Roman spellings, English numbers, digits (including Devanagari digits and ½ ¼ ¾) and the
+  tailor fraction idiom. `shared/parser.js` maps field names, commands, days and customer names.
+- **Built for what recognisers actually type.** Engines misspell words, so both scripts go through a phonetic
+  key (कंथा → कंधा, chhatis → chhattees). A field name may be one phonetic edit off, and only when a number
+  follows it, so "Meena" never becomes "seena". **Numbers are never fuzzy-matched.** Retroflex and dental
+  sounds are kept apart, so 60 (साठ) can never become 7 (सात).
+- **Safety checks** (`shared/validate.js`). One wrong number means wrongly cut cloth, so the app asks when:
+  - the recogniser's own alternatives disagree on a look-alike pair (26/36, 29/39, 32/42, 14/40…), or its
+    confidence is low;
+  - a value is impossible for that field and garment, in which case it offers the look-alike that fits;
+  - a value has changed more than 3″ since the customer's last visit.
+- **Read-back:** every value is spoken back, and review reads the whole card before saving.
+- **Naap Card** (`shared/card.js`): a compact, validated payload in a QR and a `#card=` link. Scanning uses the
+  browser's BarcodeDetector. Nothing goes through a server.
+- **Offline-first PWA:** installable, with a service worker for the app shell and vendored fonts. It works on
+  a shop's patchy connection.
+
+## Built for production
+
+- **Zero runtime dependencies.** The Node server uses built-ins only. The client is plain ES modules with no
+  build step. The QR encoder (MIT) and fonts (OFL) are vendored, so nothing loads from a CDN.
+- **Tests:** a `node:test` suite covers every number spelling, every field alias × fraction form, phonetic
+  collisions, real Web Speech output, corrections, commands, Naap Card encode/decode and cross-script names.
+- **CI** (GitHub Actions) runs the tests, then boots `docker compose up` **with no keys** and checks the
+  health endpoint, the main page and the "key not set" path.
+- **Security:** strict Content-Security-Policy (`script-src 'self'`), `frame-ancestors 'none'`, mic and camera
+  allowed for this origin only, no referrer. The container runs as a non-root user with a healthcheck. The API
+  key stays on the server and is never sent to the browser.
+- **Data stays on the phone.** No accounts, no server database, and no audio is stored. Backup, restore,
   CSV export and "delete all" are in Settings.
-- **Works without speech too:** a keypad with ¼ ½ ¾ keys and a Dictate box (for Wispr Flow or any keyboard)
-  feed the same parser.
+- **Accessible and calm:** Hindi-first labels with English beside them, large tap targets, dark mode, and
+  reduced-motion support.
 
 ## Accuracy
 
-The **accuracy bench** (`/bench.html`, also linked from Settings) plays 42 scripted phrases that cover every
-fraction word and every look-alike pair. Each phrase is recorded through browser speech or Sarvam, or
-pasted from keyboard voice typing or Wispr Flow. Every phrase is scored two ways:
+The **accuracy bench** (`/bench.html`, also linked from Settings) plays 42 scripted phrases covering every
+fraction word and every look-alike pair. Each phrase is recorded through browser speech or Sarvam, or pasted
+from keyboard voice typing or Wispr Flow, and scored two ways:
 
 1. **Digits only:** take the number the recogniser typed, as an app that trusts the transcript would.
 2. **Naap Bol:** the parser plus the safety checks.
@@ -104,40 +177,50 @@ macOS Hindi voice and sends them through Sarvam:
 | Synthetic voice + pink noise | 12 / 42 | 26 / 42 | 1 / 42 (recogniser heard "सात" for "साढ़े छह"; the echo exposes it) |
 
 Digits-only scores low because Sarvam often keeps "साढ़े", "पौने" and "सवा" as words. Phrases that are not
-"correct" are re-asked, not saved.
+"correct" are asked again, not saved.
 
-**Real tailors:** walk-in testing follows [`docs/walk-in-test.md`](docs/walk-in-test.md). Results will be
-added here only as measured.
+**Real tailors:** walk-in testing follows [`docs/walk-in-test.md`](docs/walk-in-test.md). Results will be added
+here only as they are measured.
 
 ## Project layout
 
 ```
-server.js               Node http server: static files, /api/config, optional /api/transcribe (Sarvam)
+server.js               Node http server: static files, security headers, /api/config,
+                        optional /api/transcribe (Sarvam STT) and /api/speak (Sarvam TTS, cached)
 shared/numbers.js       spoken-number grammar, phonetic keys, Hindi read-back
-shared/fields.js        garments, field names in three scripts, plausible ranges, look-alike pairs
-shared/parser.js        utterance → actions (set, clear, undo, recall, review, send, delivery…)
+shared/fields.js        garments, field names in three scripts, plausible ranges, look-alike pairs, commands
+shared/parser.js        utterance → actions (set, clear, undo, recall, open, review, send, delivery…)
 shared/validate.js      range, look-alike and change-since-last-visit checks
-shared/bench-script.js  the 42 benchmark phrases
-public/                 the app (index.html, app.js, styles.css), the bench, the offline service worker
-test/                   node:test suite (every number spelling, every field alias × fraction form, commands, checks)
+shared/card.js          Naap Card encode/decode
+shared/names.js         Devanagari ↔ Latin name matching
+public/js/app.js        voice pipeline, sheets, demo, tutorial
+public/js/figure.js     Naap Map figure and how-to-measure guides
+public/js/dashboard.js  order book: stats, deliveries, customers
+public/js/slip.js       slip image with Naap Card QR
+public/js/speech-in.js  speech recognition, wake lock, level meter, Sarvam recording
+public/js/voice-out.js  Hindi voice, beeps, haptics
+public/js/store.js      on-device store with schema migration, backup, CSV
+public/bench.html       accuracy bench
+test/                   node:test suite
 tools/                  synthetic benchmark script
-docs/                   walk-in test protocol and results template
+docs/                   walk-in test protocol, results template, screenshots
 ```
 
 ## Dependencies and what happens if they fail
 
 | Dependency | Used for | If it fails or gets costly |
 |---|---|---|
-| Browser speech recognition (Chrome Web Speech) | Default speech input, free | Switch to Sarvam, or use the keypad or Dictate box; data is safe on the phone |
-| Sarvam speech-to-text (optional) | Higher-accuracy Indic speech (≈ ₹0.49 per minute) | Falls back to browser speech automatically |
-| Browser speech synthesis | Hindi echo and read-back | Visual echo on screen; beep still confirms |
+| Chrome Web Speech | Default speech input, free | Switch to Sarvam, or use the keypad or Dictate box; data is safe on the phone |
+| Sarvam speech-to-text (optional) | Higher-accuracy Indic speech | Falls back to browser speech |
+| Sarvam text-to-speech (optional) | Natural Hindi read-back, cached per phrase | Falls back to the browser's Hindi voice, then on-screen echo and beep |
 | WhatsApp / share sheet | Sending the slip | Download the slip image |
+| BarcodeDetector | Scanning a Naap Card | Paste the card link instead |
 
 ## Privacy
 
-Measurements are personal, so they stay on the device. There is no login and no cloud database. Audio is not
-saved. A consent screen explains what is listened to. Use anonymous names and volunteers for demos and tests.
+Measurements are personal, so they stay on the device. There is no login and no cloud database, and audio is
+not saved. A consent screen explains what is listened to. Use made-up names and volunteers for demos and tests.
 
 ## License
 
-MIT
+MIT. Fonts: Mukta and Baloo 2 (SIL OFL). QR encoder: qrcode-generator (MIT).

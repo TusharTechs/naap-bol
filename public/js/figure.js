@@ -86,7 +86,9 @@ function geometryFor(field, garment) {
  */
 export function mountFigure(container, garment, fields, onPick) {
   container.innerHTML = '';
-  const svg = el('svg', { viewBox: '0 0 240 440', class: 'naap-map', role: 'img', 'aria-label': 'Measurement map' }, container);
+  // A blouse only needs the torso: crop the legs away so its lines and labels read larger.
+  const viewBox = garment === 'blouse' ? '0 8 240 236' : '0 0 240 440';
+  const svg = el('svg', { viewBox, class: `naap-map naap-map-${garment}`, role: 'img', 'aria-label': 'Measurement map' }, container);
   figureBody(svg, garment);
   const lines = {};
   for (const field of fields) {
