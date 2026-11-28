@@ -37,8 +37,8 @@ export const FIELDS = {
   },
   sleeve_round: {
     en: 'Sleeve round', hi: 'बाजू घेरा', roman: 'baju ghera',
-    aliases: ['baju ghera', 'baju gola', 'baju mori', 'ghera', 'gola', 'sleeve round', 'bicep',
-      'बाजू घेरा', 'बाजू गोला', 'घेरा', 'गोला'],
+    aliases: ['baju ghera', 'baju gehra', 'baju gahra', 'baju gola', 'baju mori', 'ghera', 'gola', 'sleeve round', 'bicep',
+      'बाजू घेरा', 'बाजू गहरा', 'बाजू गोला', 'घेरा', 'गोला'],
     bounds: [8, 18],
   },
   armhole: {

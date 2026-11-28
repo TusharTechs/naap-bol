@@ -157,6 +157,25 @@ flowchart LR
 - **Accessible and calm:** Hindi-first labels with English beside them, large tap targets, dark mode, and
   reduced-motion support.
 
+## Wispr Flow inside Naap Bol
+
+Wispr Flow is one of Naap Bol's voice engines (⚙︎ Settings → Speech engine, or open `/?engine=wispr`).
+
+- **One tap to talk.** In Wispr Flow mode the mic button starts and stops Wispr Flow's hands-free mode through its
+  `wispr-flow://start-hands-free` and `stop-hands-free` deeplinks. Holding the Wispr Flow key works too.
+- **No Apply button.** A capture field stays focused. Each dictation is applied the moment Wispr Flow types it,
+  then the field clears for the next one. Values are tagged "via Wispr Flow" and count as hands-free.
+- **Whole orders in one breath.** Wispr Flow often formats a long dictation as a bulleted list. The parser
+  reads it as-is, including the safety question in the middle ("armhole: 30" → "तेरह या तीस?" → "13").
+- **Bench arm.** The accuracy bench has a Wispr Flow source, so its transcripts are scored like any other engine.
+
+**What one real dictation showed.** We dictated the full demo order through Wispr Flow in one go (one take,
+not a study). It typed a clean bulleted list, and Naap Bol filled all nine measurements. One number was
+wrong: the audio says "बाजू पौने ग्यारह" (10¾), and Wispr Flow wrote "baaju 11.5" when it turned Hindi number
+words into digits. That is why Naap Bol reads every value back in Hindi: the tailor hears "साढ़े ग्यारह" and
+corrects it with one word. The same audio through Sarvam kept the Hindi words, and the parser got 10¾.
+Both transcripts are in the test suite.
+
 ## Accuracy
 
 The **accuracy bench** (`/bench.html`, also linked from Settings) plays 42 scripted phrases covering every

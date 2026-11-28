@@ -151,6 +151,32 @@ test('Wispr Flow style output: punctuation, capitals, written fractions and Engl
   assert.deepEqual(types('Delivery Friday. Bhej do.'), ['delivery', 'send']);
 });
 
+test('a real Wispr Flow dictation of a whole blouse order (bulleted, Hinglish)', () => {
+  // Typed by Wispr Flow from one hands-free dictation of the demo script.
+  const text = `naya customer, Priya, blouse:
+- seena 36
+- kamar 32 aur aadha
+- kandha 14.5
+- lambai 15
+- baaju 11.5
+- baaju gehra: 11.5
+- armhole: 30
+- 13
+- gala aage: 7
+- gala peeche: 8
+- delivery: shukravaar`;
+  const summary = parseUtterance(text).actions.map((a) => [a.type, a.field || a.name || a.day || null, a.value ?? null]);
+  assert.deepEqual(summary, [
+    ['newCustomer', 'Priya', null], ['set', 'chest', 36], ['set', 'waist', 32.5], ['set', 'shoulder', 14.5],
+    ['set', 'length', 15], ['set', 'sleeve_length', 11.5], ['set', 'sleeve_round', 11.5], ['set', 'armhole', 30],
+    ['value', null, 13], ['set', 'front_neck', 7], ['set', 'back_neck', 8], ['delivery', 'Friday', null],
+  ]);
+  assert.deepEqual(sets('- seen: 36'), [['chest', 36]]);
+  // The same audio through Sarvam keeps the Hindi number words, and "paune gyarah" stays 10.75.
+  const sarvam = 'बाजू पौने ग्यारह बाजू गहरा साढ़े ग्यारह आर्महोल तीस देन तेरह';
+  assert.deepEqual(sets(sarvam), [['sleeve_length', 10.75], ['sleeve_round', 11.5], ['armhole', 30]]);
+});
+
 test('corrections: "kamar nahi saadhe teentees" replaces, "kamar galat" clears, "galat" undoes', () => {
   assert.deepEqual(sets('kamar nahi, saadhe taintees'), [['waist', 33.5]]);
   assert.deepEqual(parseUtterance('kamar galat').actions, [{ type: 'clear', field: 'waist' }]);
