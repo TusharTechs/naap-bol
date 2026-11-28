@@ -1,8 +1,8 @@
 // Naap Bol: the tailor speaks, the measurement book fills itself.
-import { parseAlternatives, parseUtterance } from '/shared/parser.js';
-import { checkValue } from '/shared/validate.js';
-import { FIELDS, GARMENTS } from '/shared/fields.js';
-import { speakHindi, formatInches } from '/shared/numbers.js';
+import { parseAlternatives, parseUtterance } from '../shared/parser.js';
+import { checkValue } from '../shared/validate.js';
+import { FIELDS, GARMENTS } from '../shared/fields.js';
+import { speakHindi, formatInches } from '../shared/numbers.js';
 import {
   loadStore, saveStore, freshStore, uid, dueDateFrom, formatOrderNo, exportBackup, importBackup,
 } from './store.js';
@@ -11,8 +11,11 @@ import * as mic from './speech-in.js';
 import { mountFigure, FIELD_GUIDE } from './figure.js';
 import { drawSlip, slipText } from './slip.js';
 import { renderHome } from './dashboard.js';
-import { cardUrl, decodeCard } from '/shared/card.js';
-import { sameName } from '/shared/names.js';
+import { cardUrl, decodeCard } from '../shared/card.js';
+import { sameName } from '../shared/names.js';
+
+// Where the app lives ("/" locally, "/naap-bol/" on GitHub Pages), so links work from any folder.
+const appBase = () => location.origin + location.pathname.replace(/[^/]*$/, '');
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -685,7 +688,7 @@ async function sendSlip() {
   const c = customer();
   const order = { customer: c.name, garment: set.garment, values: set.values, delivery: set.delivery, dueDate: set.dueDate, orderNo: set.orderNo, date: set.date };
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const link = cardUrl(location.origin, { name: c.name, garment: set.garment, values: set.values, date: set.date });
+  const link = cardUrl(appBase(), { name: c.name, garment: set.garment, values: set.values, date: set.date });
   const canvas = drawSlip($('slipCanvas'), order, store.shop, link);
   const text = slipText(order, store.shop, link);
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
@@ -1115,7 +1118,7 @@ if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => renderEngine
 
 async function init() {
   try {
-    const res = await fetch('/api/config');
+    const res = await fetch('api/config');
     state.sarvam = (await res.json()).sarvam;
   } catch { state.sarvam = 'key not set'; }
   if (store.settings.engine === 'sarvam' && state.sarvam !== 'ready') store.settings.engine = 'browser';
@@ -1124,6 +1127,6 @@ async function init() {
   if (['wispr', 'browser'].includes(wanted)) { store.settings.engine = wanted; persist(); }
   renderEngine();
   if (store.consent) { show('home'); checkCardLink(); } else { show('consent'); animateWelcome(); }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 init();

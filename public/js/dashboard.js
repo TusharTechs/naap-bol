@@ -1,6 +1,6 @@
 // Order book home: greeting, real statistics from this phone, deliveries due, customers.
-import { GARMENTS } from '/shared/fields.js';
-import { formatInches } from '/shared/numbers.js';
+import { GARMENTS } from '../shared/fields.js';
+import { formatInches } from '../shared/numbers.js';
 import { computeStats, fieldHistory, formatOrderNo } from './store.js';
 
 const $ = (id) => document.getElementById(id);

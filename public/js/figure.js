@@ -1,8 +1,8 @@
 // Naap Map: a line-art figure whose measurement lines draw themselves as the tailor
 // speaks. The next field glows; tapping a line opens a "how to measure" guide, which
 // doubles as a teaching aid for trainee tailors.
-import { FIELDS } from '/shared/fields.js';
-import { formatInches } from '/shared/numbers.js';
+import { FIELDS } from '../shared/fields.js';
+import { formatInches } from '../shared/numbers.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 

@@ -65,7 +65,7 @@ async function sarvamClip(text) {
   if (clipCache.has(text)) return clipCache.get(text);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4000);
-  const res = await fetch('/api/speak', {
+  const res = await fetch('api/speak', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),

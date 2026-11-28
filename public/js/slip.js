@@ -1,6 +1,6 @@
 // The customer's measurement slip: a shareable image plus plain text for WhatsApp.
-import { FIELDS, GARMENTS } from '/shared/fields.js';
-import { formatInches } from '/shared/numbers.js';
+import { FIELDS, GARMENTS } from '../shared/fields.js';
+import { formatInches } from '../shared/numbers.js';
 import { formatOrderNo } from './store.js';
 
 const FONT = '"Mukta", "Noto Sans Devanagari", system-ui, sans-serif';

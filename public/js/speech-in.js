@@ -168,7 +168,7 @@ export function stopClip() {
 }
 
 export async function transcribeClip(blob) {
-  const res = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+  const res = await fetch('api/transcribe', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'transcription failed');
   return data.transcript || '';

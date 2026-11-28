@@ -13,7 +13,7 @@
 
 <p align="center"><b>A hands-free voice order book for India's tailors.</b><br>
 <i>हाथ में टेप, ज़ुबान पे नाप।</i> The tape stays in your hands and the measurements come from your voice.<br>
-<sub>Built by Team Chai Overflow ☕ for India Runs on Voice (Scaler × Wispr Flow)</sub></p>
+<sub>Built by Team Chai Overflow for India Runs on Voice (Scaler × Wispr Flow)</sub></p>
 
 <p align="center">
   <a href="https://youtu.be/TLYYHy8JvpU"><img src="docs/demo-thumbnail.jpg" alt="Watch the Naap Bol demo on YouTube (2:27)" width="760"></a><br>

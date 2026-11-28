@@ -1,0 +1,51 @@
+# Publishes the app to GitHub Pages. It only runs once Pages is switched on
+# (Settings → Pages → Source: GitHub Actions). The static build is the same app
+# without the optional Sarvam proxy, so no secrets are involved.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Skipped (not failed) until Pages is switched on for the repository.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the parser
+        run: npm test
+      - name: Assemble the static site
+        run: |
+          mkdir -p _site
+          cp -R public/. _site/
+          cp -R shared _site/shared
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -50,5 +50,5 @@ export function decodeCard(code) {
 }
 
 export function cardUrl(origin, card) {
-  return `${origin}/#card=${encodeCard(card)}`;
+  return `${String(origin).replace(/\/+$/, '')}/#card=${encodeCard(card)}`;
 }

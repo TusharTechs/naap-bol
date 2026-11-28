@@ -2,11 +2,11 @@
 // Compares (1) a digits-only reading of the raw transcript, which is what an app that
 // trusts the recogniser's numbers gets, with (2) the Naap Bol parser plus safety guard.
 // The safety metric that matters most is "silent errors": wrong values saved without asking.
-import { parseAlternatives } from '/shared/parser.js';
-import { checkValue } from '/shared/validate.js';
-import { FIELDS } from '/shared/fields.js';
-import { speakHindi, formatInches } from '/shared/numbers.js';
-import { SCRIPT, garmentFor } from '/shared/bench-script.js';
+import { parseAlternatives } from './shared/parser.js';
+import { checkValue } from './shared/validate.js';
+import { FIELDS } from './shared/fields.js';
+import { speakHindi, formatInches } from './shared/numbers.js';
+import { SCRIPT, garmentFor } from './shared/bench-script.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -124,7 +124,7 @@ async function recordSarvam() {
     stream.getTracks().forEach((t) => t.stop());
     const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
     $('status').textContent = 'Sarvam: transcribing…';
-    const res = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    const res = await fetch('api/transcribe', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
     const data = await res.json();
     if (!res.ok) { $('status').textContent = `Sarvam: ${data.error}`; return; }
     $('status').textContent = '';
@@ -167,7 +167,7 @@ $('prev').addEventListener('click', () => { cursor = Math.max(0, cursor - 1); re
 $('next').addEventListener('click', () => { cursor = Math.min(SCRIPT.length - 1, cursor + 1); render(); });
 $('export').addEventListener('click', exportCsv);
 
-fetch('/api/config').then((r) => r.json()).then((cfg) => {
+fetch('api/config').then((r) => r.json()).then((cfg) => {
   $('recSarvam').disabled = cfg.sarvam !== 'ready';
   $('recSarvam').title = cfg.sarvam === 'ready' ? '' : 'Sarvam key not set';
 }).catch(() => { $('recSarvam').disabled = true; });
