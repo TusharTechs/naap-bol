@@ -123,6 +123,7 @@ export const COMMANDS = {
     'पुराना नाप', 'पुरानी नाप', 'पिछला नाप'],
   newCustomer: ['naya customer', 'nayi customer', 'new customer', 'naya grahak', 'नया कस्टमर', 'नई कस्टमर', 'नया ग्राहक', 'न्यू कस्टमर'],
   delivery: ['delivery', 'dilivery', 'dena hai', 'डिलीवरी', 'डिलिवरी', 'देना है'],
+  open: ['kholo', 'kholiye', 'khol do', 'dikhao', 'open', 'ka naap', 'ki naap', 'खोलो', 'खोलिए', 'खोल दो', 'दिखाओ', 'का नाप', 'की नाप', 'ओपन'],
   yes: ['haan', 'han', 'haa', 'ha', 'ji haan', 'yes', 'sahi', 'sahi hai', 'theek', 'theek hai', 'thik hai', 'ok', 'okay',
     'हां', 'हाँ', 'हा', 'जी हां', 'सही', 'सही है', 'ठीक', 'ठीक है', 'ओके'],
   no: ['nahi', 'nahin', 'na', 'no', 'नहीं', 'नही', 'ना'],

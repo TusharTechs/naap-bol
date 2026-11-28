@@ -12,6 +12,7 @@ import { mountFigure, FIELD_GUIDE } from './figure.js';
 import { drawSlip, slipText } from './slip.js';
 import { renderHome } from './dashboard.js';
 import { cardUrl, decodeCard } from '/shared/card.js';
+import { sameName } from '/shared/names.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -157,6 +158,8 @@ function renderParse(parsed) {
       html += `<span class="pchip value"><span class="said">${said}</span><span class="arrow">→</span><span class="val">${formatInches(a.value)}</span></span>`;
     } else if (a.type === 'newCustomer') {
       html += `<span class="pchip cmd">＋ ${esc(a.name || 'customer')}${a.garment ? ` · ${GARMENTS[a.garment].hi}` : ''}</span>`;
+    } else if (a.type === 'openCustomer') {
+      html += `<span class="pchip cmd">📖 ${esc(a.name)}</span>`;
     } else if (a.type === 'delivery') {
       html += `<span class="pchip cmd">📅 ${esc(a.day || '?')}</span>`;
     } else if (a.type === 'select' || a.type === 'clear') {
@@ -185,6 +188,7 @@ async function runActions(actions, source) {
     if (state.pending && await answerPending(action, source)) { tutorialHook(action); continue; }
     switch (action.type) {
       case 'newCustomer': await startCustomer(action.name, action.garment); break;
+      case 'openCustomer': await openCustomerByName(action.name); break;
       case 'recall': await recallLast(); break;
       case 'select': await selectField(action.field); break;
       case 'set': await applyValue(action.field, action.value, { ...action, source }); break;
@@ -211,7 +215,7 @@ function ensureDraft() {
 
 function startCustomerSync(name, garment) {
   const clean = (name || '').trim();
-  let c = clean ? store.customers.find((x) => x.name.toLowerCase() === clean.toLowerCase()) : null;
+  let c = clean ? store.customers.find((x) => sameName(x.name, clean)) : null;
   if (!c) {
     c = { id: uid(), name: clean || `Customer ${store.customers.length + 1}`, phone: '', garment: garment || 'blouse', sets: [], createdAt: new Date().toISOString() };
     store.customers.unshift(c);
@@ -236,6 +240,19 @@ async function startCustomer(name, garment) {
   const parts = [{ hi: `${c.name}, ${GARMENTS[c.garment].hi}`, en: `${c.name}, ${GARMENTS[c.garment].en}` }];
   if (store.settings.guided) parts.push(c.sets.length ? { hi: 'पुराना नाप चाहिए तो बोलिए पुराना नाप', en: 'Say purana naap to load the last visit' } : nextPart(first));
   await speak(parts);
+}
+
+async function openCustomerByName(name) {
+  const c = store.customers.find((x) => sameName(x.name, name));
+  if (!c) {
+    await speak({ hi: `${name} नाम का कस्टमर नहीं मिला। नया बनाना हो तो बोलिए नया कस्टमर ${name}`, en: `No customer called ${name}. Say naya customer ${name} to add one` });
+    return;
+  }
+  openCustomer(c);
+  const last = lastSet(c);
+  await speak(last
+    ? { hi: `${c.name}, पिछला नाप ${new Date(last.date).toLocaleDateString('hi-IN', { day: 'numeric', month: 'long' })} का। बोलिए पुराना नाप`, en: `${c.name}, last measured ${new Date(last.date).toLocaleDateString('en-IN')}. Say purana naap` }
+    : { hi: `${c.name}`, en: c.name });
 }
 
 function previousValue(field) {
@@ -675,7 +692,7 @@ function importCardCode(code) {
 }
 
 function addImportedCard(card) {
-  let c = store.customers.find((x) => x.name.toLowerCase() === card.name.toLowerCase());
+  let c = store.customers.find((x) => sameName(x.name, card.name));
   if (!c) {
     c = { id: uid(), name: card.name, phone: '', garment: card.garment, sets: [], createdAt: new Date().toISOString() };
     store.customers.unshift(c);
@@ -976,6 +993,7 @@ $('reviewBtn').addEventListener('click', () => { state.taps += 1; openReview(); 
 $('sendBtn').addEventListener('click', () => { state.taps += 1; sendSlip(); });
 $('keypadBtn').addEventListener('click', openKeypad);
 $('dictateBtn').addEventListener('click', openDictate);
+document.querySelector('.heard').addEventListener('click', () => { if ($('sheet').hidden && !state.demo) openDictate(); });
 document.querySelectorAll('[data-garment]').forEach((b) => b.addEventListener('click', () => {
   ensureDraft();
   state.draft.garment = b.dataset.garment;
@@ -1017,6 +1035,10 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement.tagName) && $('sheet').hidden && !$('settingsDialog').open) {
     e.preventDefault();
     toggleMic();
+  }
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && $('sheet').hidden) {
+    e.preventDefault();
+    openDictate();
   }
   if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); if (state.pending && state.pending.kind === 'review') state.pending = null; }
 });

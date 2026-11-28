@@ -75,7 +75,11 @@ function fuzzyFieldAt(tokens, i) {
     const allowed = len >= attempt.minLenForEdit ? 1 : 0;
     for (const f of SINGLE_FIELD_KEYS) {
       if (f.latin !== isLatin(attempt.text)) continue;
-      if (editDistance(pk, f.pk, 1) <= allowed) return { kind: 'field', key: f.key, start: i, end: attempt.end, fuzzy: true };
+      if (editDistance(pk, f.pk, 1) > allowed) continue;
+      // Only trust a near-match when a measurement follows it: "कंथा 14" is the
+      // shoulder, but "Meena kholo" is a customer, not "seena".
+      if (!parseNumberAt(tokens, skipFillers(tokens, attempt.end))) continue;
+      return { kind: 'field', key: f.key, start: i, end: attempt.end, fuzzy: true };
     }
   }
   return null;
@@ -107,11 +111,13 @@ export function parseUtterance(text) {
   const tokens = tokenize(text);
   const actions = [];
   const spans = []; // spans[k] = [startToken, endToken) behind actions[k], for the live display
-  const unparsed = [];
+  const unparsedIdx = [];
   let i = 0;
+  let lastEnd = 0; // end of the previous action: words after it may be a customer name
   const add = (action, start, end) => {
     actions.push(action);
     spans.push([start, end]);
+    lastEnd = end;
   };
 
   while (i < tokens.length) {
@@ -173,8 +179,31 @@ export function parseUtterance(text) {
       continue;
     }
 
-    const cmd = matchAt(tokens, i, ['command'], ['undo', 'save', 'send', 'delivery', 'yes', 'no']);
+    const cmd = matchAt(tokens, i, ['command'], ['undo', 'save', 'send', 'delivery', 'open', 'yes', 'no']);
     if (cmd) {
+      if (cmd.key === 'open') {
+        // "Meena kholo" / "मीना का नाप" (name before) or "open Meena" (name after)
+        let from = lastEnd;
+        let to = cmd.start;
+        let end = cmd.end;
+        let name = tokens.slice(from, to).filter((t) => !isFiller(t));
+        if (!name.length) {
+          let j = cmd.end;
+          while (j < tokens.length && !matchAt(tokens, j, ['field', 'command'])) j += 1;
+          from = cmd.end;
+          to = j;
+          end = j;
+          name = tokens.slice(from, to).filter((t) => !isFiller(t));
+        }
+        if (name.length) {
+          for (let k = unparsedIdx.length - 1; k >= 0; k -= 1) if (unparsedIdx[k] >= from && unparsedIdx[k] < to) unparsedIdx.splice(k, 1);
+          add({ type: 'openCustomer', name: name.map(titleCase).join(' ') }, Math.min(from, cmd.start), end);
+          i = end;
+          continue;
+        }
+        i = cmd.end;
+        continue;
+      }
       if (cmd.key === 'delivery') {
         const j = skipFillers(tokens, cmd.end);
         const day = matchAt(tokens, j, ['day']);
@@ -203,10 +232,10 @@ export function parseUtterance(text) {
       continue;
     }
 
-    if (!isFiller(tokens[i])) unparsed.push(tokens[i]);
+    if (!isFiller(tokens[i])) unparsedIdx.push(i);
     i += 1;
   }
-  return { actions, spans, unparsed, tokens };
+  return { actions, spans, unparsed: unparsedIdx.map((k) => tokens[k]), tokens };
 }
 
 /**
