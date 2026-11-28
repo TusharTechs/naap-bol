@@ -178,6 +178,10 @@ words into digits. That is why Naap Bol reads every value back in Hindi: the tai
 corrects it with one word. The same audio through Sarvam kept the Hindi words, and the parser got 10¾.
 Both transcripts are in the test suite.
 
+A later take on video found a second pattern: Wispr Flow wrote "battis aur aadha" as "kamar: 32, aadha". The
+parser now reads a bare "aadha" or "paav" right after a number as part of it, so that is 32½, and the
+transcript is a test too.
+
 ## Accuracy
 
 The **accuracy bench** (`/bench.html`, also linked from Settings) plays 42 scripted phrases covering every

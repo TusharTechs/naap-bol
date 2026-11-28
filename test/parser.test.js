@@ -172,6 +172,9 @@ test('a real Wispr Flow dictation of a whole blouse order (bulleted, Hinglish)',
     ['value', null, 13], ['set', 'front_neck', 7], ['set', 'back_neck', 8], ['delivery', 'Friday', null],
   ]);
   assert.deepEqual(sets('- seen: 36'), [['chest', 36]]);
+  // A later take: Wispr Flow split "battis aur aadha" into "32, aadha".
+  assert.deepEqual(sets('kamar: 32, aadha, kandha 14.5'), [['waist', 32.5], ['shoulder', 14.5]]);
+  assert.deepEqual(sets('waist 32, half'), [['waist', 32.5]]);
   // The same audio through Sarvam keeps the Hindi number words, and "paune gyarah" stays 10.75.
   const sarvam = 'बाजू पौने ग्यारह बाजू गहरा साढ़े ग्यारह आर्महोल तीस देन तेरह';
   assert.deepEqual(sets(sarvam), [['sleeve_length', 10.75], ['sleeve_round', 11.5], ['armhole', 30]]);

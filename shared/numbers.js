@@ -300,6 +300,16 @@ export function parseNumberAt(tokens, i) {
     let k = j;
     if (inList(tokens[k], CONNECTORS)) k += 1;
     if (k > j && inList(tokens[k], ARTICLES) && tokens[k + 1] !== undefined) k += 1;
+    // "32, aadha": Wispr Flow and other engines sometimes drop the "aur" and add a comma,
+    // which normalises to "32 aadha". A bare half or quarter right after a whole number
+    // belongs to that number; it is never a measurement on its own.
+    if (k === j && Number.isInteger(value)) {
+      const bare = SUFFIX_AMOUNTS.find((s) => s.value !== 0.75 && inList(tokens[j], s.words));
+      if (bare) {
+        value += bare.value;
+        j += 1;
+      }
+    }
     if (k > j) {
       if ((tokens[k] === 'three' || tokens[k] === 'teen') && /^quarters?$/.test(tokens[k + 1] || '')) {
         value += 0.75;
