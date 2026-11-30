@@ -9,11 +9,17 @@
   <img src="https://img.shields.io/badge/docker%20compose%20up-no%20keys%20needed-2b3a67" alt="No keys needed">
   <img src="https://img.shields.io/badge/voice-Wispr%20Flow%20ready-2b3a67" alt="Wispr Flow ready">
   <img src="https://img.shields.io/badge/license-MIT-7a2e1d" alt="License MIT">
+  <a href="https://tushartechs.github.io/naap-bol/"><img src="https://img.shields.io/badge/live%20demo-open%20the%20app-e8a317" alt="Live demo"></a>
 </p>
 
 <p align="center"><b>A hands-free voice order book for India's tailors.</b><br>
 <i>हाथ में टेप, ज़ुबान पे नाप।</i> The tape stays in your hands and the measurements come from your voice.<br>
 <sub>Built by Team Chai Overflow for India Runs on Voice (Scaler × Wispr Flow)</sub></p>
+
+<p align="center">
+  <a href="https://tushartechs.github.io/naap-bol/"><b>🎙️ Try it live: tushartechs.github.io/naap-bol</b></a><br>
+  <sub>Open in Chrome, tap शुरू करें · Get started, allow the mic and say “naya customer Meena blouse, seena chhattis”.</sub>
+</p>
 
 <p align="center">
   <a href="https://youtu.be/TLYYHy8JvpU"><img src="docs/demo-thumbnail.jpg" alt="Watch the Naap Bol demo on YouTube (2:27)" width="760"></a><br>
@@ -88,6 +94,8 @@ docker compose up --build
 ```
 
 Open **http://localhost:3000** in Chrome, on desktop or Android. In-browser speech recognition needs Chrome.
+
+**Or try it without installing anything:** [tushartechs.github.io/naap-bol](https://tushartechs.github.io/naap-bol/). It's the same app as a static site (deployed by `.github/workflows/pages.yml`). It has no server, so the optional Sarvam voice is off there; everything else works, including Wispr Flow mode (open it with `?engine=wispr`).
 
 - **No keys needed.** The main screen and the full voice flow work with the browser's speech recognition and voice.
 - **No microphone?** Press **▶ Watch demo** on the home screen. It runs a captioned sequence of typed transcripts
